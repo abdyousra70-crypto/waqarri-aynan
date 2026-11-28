@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>تفعيل الحساب | مركز عباد الرحمن</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  background: linear-gradient(135deg,#e8d9b8,#faf7ef);
+  color: #66533b;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.card {
+  width: 100%;
+  max-width: 440px;
+  background: #fffdf8;
+  border: 1px solid #cbb584;
+  border-radius: 24px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 10px 35px #896b3920;
+}
+.logo {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #b79a60;
+}
+h1 {
+  font-size: 24px;
+  line-height: 1.8;
+  color: #896b39;
+}
+h2 {
+  font-size: 21px;
+}
+.ornament {
+  color: #b89b59;
+  font-size: 24px;
+  margin: 20px;
+}
+input {
+  width: 100%;
+  padding: 16px;
+  margin: 10px 0;
+  border: 1px solid #d4c29d;
+  background: #fffdf8;
+  border-radius: 12px;
+  font-size: 16px;
+}
+button, .link {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#c5ad72,#896b39);
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .5;
+}
+#message {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+[hidden] {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<img class="logo"
+src="5bd0d512-2e49-429d-b8aa-c482f13c0da9.jpeg"
+alt="شعار المركز">
+
+<p>بسم الله الرحمن الرحيم</p>
+
+<h1>
+مركز عباد الرحمن<br>
+لإقراء وتحفيظ القرآن الكريم
+</h1>
+
+<div class="ornament">❧ ✦ ❧</div>
+
+<h2>تعيين كلمة المرور</h2>
+
+<p id="accountEmail"></p>
+
+<div id="passwordBox" hidden>
+
+<p>يرجى اختيار كلمة مرور قوية لا تقل عن 12 حرفاً.</p>
+
+<input
+id="password"
+type="password"
+autocomplete="new-password"
+placeholder="كلمة المرور الجديدة">
+
+<input
+id="confirmPassword"
+type="password"
+autocomplete="new-password"
+placeholder="تأكيد كلمة المرور">
+
+<button id="saveBtn" onclick="savePassword()">
+حفظ كلمة المرور
+</button>
+
+</div>
+
+<p id="message" role="status">
+جاري التحقق من رابط التفعيل...
+</p>
+
+<a id="loginLink" class="link"
+href="admin.html" hidden>
+الانتقال إلى لوحة الإدارة
+</a>
+
+</div>
+
+<script>
+
+const params = new URLSearchParams(
+  location.hash.substring(1)
+);
+
+const validLink =
+  ["invite","recovery"].includes(params.get("type"))
+  && params.has("access_token")
+  && params.has("refresh_token");
+
+const db = window.supabase.createClient(
+  "https://hadkrvkqmmpimqnrboym.supabase.co",
+  "sb_publishable__HrFXlj95XyTSlONB_Akzw_v62Sy2wl",
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false
+    }
+  }
+);
+
+const el = id => document.getElementById(id);
+
+let verifiedUser = null;
+
+async function initializeActivation(){
+
+  history.replaceState(
+    null, "", location.pathname
+  );
+
+  if(!validLink){
+    el("message").textContent =
+      "رابط التفعيل غير صالح أو منتهي الصلاحية.";
+    return;
+  }
+
+  try {
+
+    const {data,error} =
+      await db.auth.setSession({
+        access_token: params.get("access_token"),
+        refresh_token: params.get("refresh_token")
+      });
+
+    if(error || !data.session){
+      throw new Error("Invalid session");
+    }
+
+    const {data: identity,error: authError} =
+      await db.auth.getUser();
+
+    if(authError || !identity.user){
+      throw new Error("Invalid user");
+    }
+
+    verifiedUser = identity.user.id;
+
+    el("accountEmail").textContent =
+      identity.user.email || "";
+
+    el("passwordBox").hidden = false;
+    el("message").textContent = "";
+
+  } catch {
+
+    el("message").textContent =
+      "تعذر التحقق من الرابط. يرجى طلب رابط جديد.";
+
+  }
+}
+
+async function savePassword(){
+
+  if(!verifiedUser) return;
+
+  const password = el("password").value;
+  const confirmation = el("confirmPassword").value;
+
+  const msg = el("message");
+  const btn = el("saveBtn");
+
+  msg.style.color = "#b91c1c";
+
+  if(password.length < 12){
+    msg.textContent =
+      "كلمة المرور يجب ألا تقل عن 12 حرفاً.";
+    return;
+  }
+
+  if(password !== confirmation){
+    msg.textContent = "كلمتا المرور غير متطابقتين.";
+    return;
+  }
+
+  btn.disabled = true;
+  msg.textContent = "جاري الحفظ...";
+
+  try {
+
+    const {data,error} = await db.auth.getUser();
+
+    if(error || data.user?.id !== verifiedUser){
+      throw new Error("Invalid user");
+    }
+
+    const {error: updateError} =
+      await db.auth.updateUser({
+        password: password
+      });
+
+    if(updateError){
+      msg.textContent =
+        "تعذر حفظ كلمة المرور. اختاري كلمة قوية وحاولي مجدداً.";
+      return;
+    }
+
+    el("password").value = "";
+    el("confirmPassword").value = "";
+    el("passwordBox").hidden = true;
+
+    verifiedUser = null;
+
+    await db.auth.signOut({scope:"local"});
+
+    msg.style.color = "#15803d";
+    msg.textContent =
+      "تم تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.";
+
+    el("loginLink").hidden = false;
+
+  } catch {
+
+    msg.textContent =
+      "تعذر إكمال العملية. يرجى التحقق من الرابط.";
+
+  } finally {
+
+    btn.disabled = false;
+
+  }
+}
+
+initializeActivation();
+
+</script>
+</body>
+</html>
