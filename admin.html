@@ -168,6 +168,15 @@ style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px so
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
 <button onclick="signIn()">تسجيل الدخول</button>
+<button
+  type="button"
+  onclick="forgotPassword()"
+  style="background:transparent;
+         color:#896b39;
+         border:1px solid #d4bd89;
+         margin-top:10px;">
+  نسيت كلمة المرور؟
+</button>
 </section>
 
 <section id="centerAdmin" class="card" hidden>
@@ -2872,6 +2881,48 @@ if(account.role === "group_admin"){
     btn.disabled = false;
   }
 }
+ let passwordResetPending = false;
+
+async function forgotPassword(){
+  const email = el("email").value.trim();
+
+  if(!email || !el("email").validity.valid){
+    alert("يرجى إدخال بريدك الإلكتروني أولاً");
+    return;
+  }
+
+  if(passwordResetPending) return;
+
+  if(!confirm("هل تريدين إرسال رابط استعادة كلمة المرور؟")){
+    return;
+  }
+
+  passwordResetPending = true;
+  status("جاري إرسال رابط الاستعادة...");
+
+  try {
+    const {error} = await db.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo: "https://abdyousra70-crypto.github.io/waqarri-aynan/activate.html"
+      }
+    );
+
+    if(error){
+      status("تعذر إكمال الطلب. يرجى المحاولة لاحقاً.");
+      return;
+    }
+
+    status(
+      "إذا كان البريد مسجلاً، فسيصلك رابط استعادة كلمة المرور."
+    );
+
+  } catch {
+    status("تعذر الاتصال بالخادم. حاولي لاحقاً.");
+  } finally {
+    passwordResetPending = false;
+  }
+} 
 </script>
 </body>
 </html>
