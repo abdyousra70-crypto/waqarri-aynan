@@ -8,26 +8,26 @@
 <style>
 *{box-sizing:border-box}
 body{
-background:#f5efe5;
-color:#665139;
+background:#f4eff9;
+color:#3d4035;
 font-family:Tahoma,Arial,sans-serif;
 margin:0;
 line-height:1.8;
 }
 header{
-background:#e6d7bd;
+background:#e1d5ed;
 padding:30px 15px;
 text-align:center;
 }
-h1{color:#896b39}
+h1{color:#505b36}
 main{
 max-width:750px;
 margin:auto;
 padding:20px;
 }
 .card{
-background:#fffdf8;
-border:1px solid #d8c5a4;
+background:#fdfbff;
+border:1px solid #d6cbe3;
 border-radius:18px;
 padding:22px;
 margin-bottom:20px;
@@ -41,11 +41,11 @@ font-size:16px;
 font-family:inherit;
 }
 input,textarea{
-border:1px solid #d8c5a4;
+border:1px solid #d6cbe3;
 background:white;
 }
 button{
-background:#967b4e;
+background:#56633b;
 color:white;
 border:0;
 cursor:pointer;
@@ -54,13 +54,13 @@ button:disabled{opacity:.5}
 [hidden]{display:none!important}
 #status{white-space:pre-wrap}
  header {
-  background: linear-gradient(135deg, #faf6ec, #e6d7bd, #f5eddf);
-  border-bottom: 3px solid #b99a50;
-  box-shadow: 0 5px 20px rgba(137,107,57,0.12);
+  background: linear-gradient(135deg, #f7f2fb, #e1d5ed, #eee7f5);
+  border-bottom: 3px solid #8a9664;
+  box-shadow: 0 5px 20px rgba(80,91,54,0.12);
 }
 
 header h1 {
-  color: #896b39;
+  color: #505b36;
   font-size: 28px;
   margin: 12px 0;
 }
@@ -68,35 +68,35 @@ header h1 {
 header::after {
   content: "❧ ✦ ❧";
   display: block;
-  color: #b99a50;
+  color: #8a9664;
   font-size: 24px;
   margin-top: 12px;
   letter-spacing: 8px;
 }
  .card {
-  background: #fffdf8;
-  border: 1px solid #d8c7a3;
+  background: #fdfbff;
+  border: 1px solid #d6cbe3;
   border-radius: 20px;
-  box-shadow: 0 6px 20px rgba(137,107,57,0.08);
+  box-shadow: 0 6px 20px rgba(80,91,54,0.08);
 }
 
 button {
-  background: linear-gradient(135deg, #bfa66b, #896b39);
+  background: linear-gradient(135deg, #6c7950, #505b36);
   border-radius: 12px;
   font-weight: bold;
   transition: 0.3s;
 }
 
 input, select, textarea {
-  background: #fffdf8;
-  border: 1px solid #d8c7a3;
+  background: #fdfbff;
+  border: 1px solid #d6cbe3;
   border-radius: 10px;
 }
 
 input:focus, select:focus, textarea:focus {
   outline: none;
-  border-color: #b99a50;
-  box-shadow: 0 0 0 3px rgba(185,154,80,0.15);
+  border-color: #8a9664;
+  box-shadow: 0 0 0 3px rgba(138,150,100,0.15);
 }
  .statsGrid {
   display: grid;
@@ -105,12 +105,12 @@ input:focus, select:focus, textarea:focus {
 }
 
 .statBox {
-  background: linear-gradient(145deg, #fffdf8, #f5eddf);
-  border: 1px solid #d8c7a3;
+  background: linear-gradient(145deg, #fdfbff, #eee7f5);
+  border: 1px solid #d6cbe3;
   border-radius: 16px;
   padding: 18px 8px;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(137,107,57,0.08);
+  box-shadow: 0 4px 12px rgba(80,91,54,0.08);
 }
 
 .statBox div {
@@ -120,14 +120,14 @@ input:focus, select:focus, textarea:focus {
 .statBox strong {
   display: block;
   font-size: 30px;
-  color: #896b39;
+  color: #505b36;
   margin: 5px 0;
 }
 
 .statBox span {
   display: block;
   font-size: 13px;
-  color: #665139;
+  color: #3d4035;
 }
  .quickGrid {
   display: grid;
@@ -138,9 +138,9 @@ input:focus, select:focus, textarea:focus {
 .quickGrid button {
   width: 100%;
   min-height: 75px;
-  background: linear-gradient(145deg, #fffdf8, #f3ead8);
-  color: #896b39;
-  border: 1px solid #d8c7a3;
+  background: linear-gradient(145deg, #fdfbff, #eee5f5);
+  color: #505b36;
+  border: 1px solid #d6cbe3;
   border-radius: 14px;
   font-size: 14px;
   font-weight: bold;
@@ -155,35 +155,42 @@ input:focus, select:focus, textarea:focus {
   max-height: 90vh;
   overflow: auto;
   padding: 24px;
-  border: 1px solid #d8c7a3;
+  border: 1px solid #d6cbe3;
   border-radius: 20px;
-  background: #fffdf8;
-  color: #665139;
-  box-shadow: 0 8px 35px rgba(80,60,30,.25);
+  background: #fdfbff;
+  color: #3d4035;
+  box-shadow: 0 8px 35px rgba(65,52,85,.25);
 }
-#changePasswordDialog::backdrop { background: rgba(50,39,24,.48); }
+#changePasswordDialog::backdrop { background: rgba(46,38,56,.48); }
 #changePasswordDialog:not([open]) { display:none; }
-#changePasswordDialog h2 { color:#896b39; margin-top:0; }
+#changePasswordDialog h2 { color:#505b36; margin-top:0; }
 #changePasswordDialog label { display:block; font-weight:bold; }
 #changePasswordMessage { white-space:pre-wrap; overflow-wrap:anywhere; }
-#changePasswordClose { background:#b49a72; }
+#changePasswordClose { background:#646e49; }
 
 /* اختيار نتائج الطالبات للحذف الجماعي */
-#bulkResultsToolbar { border:1px solid #d8c7a3; border-radius:14px; padding:14px; margin:14px 0; background:#f5eddf; }
+#bulkResultsToolbar { border:1px solid #d6cbe3; border-radius:14px; padding:14px; margin:14px 0; background:#eee7f5; }
 #bulkResultsToolbar button { min-height:44px; }
 #bulkResultsDelete { background:#a65d57; }
-#bulkResultsClear { background:#b49a72; }
+#bulkResultsClear { background:#646e49; }
 #bulkResultsMessage { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0; }
-.resultSelectLabel { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; font-weight:bold; color:#896b39; }
-.resultSelectLabel input { width:21px; height:21px; margin:0; flex:none; accent-color:#896b39; }
-.resultSelected { border:2px solid #b99a50; background:#faf5e9; }
+.resultSelectLabel { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; font-weight:bold; color:#505b36; }
+.resultSelectLabel input { width:21px; height:21px; margin:0; flex:none; accent-color:#505b36; }
+.resultSelected { border:2px solid #8a9664; background:#f3edf8; }
+</style>
+
+<style id="password-visibility-style">
+.password-field{display:flex;align-items:center;gap:8px;min-width:0}
+.password-field input{flex:1;min-width:0;width:auto}
+.password-field .password-visibility{flex:0 0 auto;width:auto;min-width:64px;min-height:44px;padding:10px 12px;background:#eee7f5;color:#505b36;border:1px solid #b6a7c9;font-size:14px;box-shadow:none}
+.password-visibility:focus-visible{outline:2px solid #505b36;outline-offset:2px}
 </style>
 </head>
 <body>
 <header>
  <img src="5bd0d512-2e49-429d-b8aa-c482f13c0da9.jpeg"
 alt="شعار المركز"
-style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px solid #b99a50;box-shadow:0 4px 15px rgba(137,107,57,0.2);">
+style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px solid #8a9664;box-shadow:0 4px 15px rgba(80,91,54,0.2);">
 <p>﷽</p>
 <h1 id="adminHeading">مركز عباد الرحمن لإقراء وتحفيظ القرآن الكريم</h1>
 <p>لوحة الإدارة</p>
@@ -199,8 +206,8 @@ style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px so
   type="button"
   onclick="forgotPassword()"
   style="background:transparent;
-         color:#896b39;
-         border:1px solid #d4bd89;
+         color:#505b36;
+         border:1px solid #b6a7c9;
          margin-top:10px;">
   نسيت كلمة المرور؟
 </button>
@@ -292,7 +299,7 @@ style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px so
 <button onclick="signOut()">تسجيل الخروج</button>
 </div>
  <div class="card" id="quickNav">
-  <h2 style="text-align:center;color:#896b39;">
+  <h2 style="text-align:center;color:#505b36;">
     ✦ الإدارة السريعة ✦
   </h2>
 
@@ -318,7 +325,7 @@ style="margin-top:20px;width:100%;">
 </button>
 </div>
 <div class="card" id="adminStats">
-  <h2 style="text-align:center;color:#896b39;">
+  <h2 style="text-align:center;color:#505b36;">
     ✦ إحصائيات المنصة ✦
   </h2>
 
@@ -368,12 +375,12 @@ style="margin-top:20px;width:100%;">
 
 <section id="competitionAdmin" class="card" hidden>
   <button type="button" id="competitionBack">↩️ العودة إلى إدارة المركز</button>
-  <h2 style="text-align:center;color:#896b39">🏆 إدارة المسابقات التفاعلية</h2>
+  <h2 style="text-align:center;color:#505b36">🏆 إدارة المسابقات التفاعلية</h2>
   <p>مسابقات مشتركة لجميع مجموعات المركز.</p>
   <p id="competitionMessage" role="status" aria-live="polite"></p>
   <fieldset id="competitionControls" style="border:0;padding:0;margin:0;min-width:0">
     <details id="competitionCreateBox" class="card">
-      <summary style="cursor:pointer;font-weight:bold;color:#896b39">＋ إنشاء مسابقة جديدة</summary>
+      <summary style="cursor:pointer;font-weight:bold;color:#505b36">＋ إنشاء مسابقة جديدة</summary>
       <form id="competitionCreateForm">
         <label for="competitionTitle">اسم المسابقة</label>
         <input id="competitionTitle" required maxlength="200" placeholder="اسم المسابقة">
@@ -680,7 +687,7 @@ placeholder="اكتبي نص السؤال"></textarea>
 <select id="correctAnswer"
 style="width:100%;padding:13px;
 font-size:16px;border-radius:10px;
-border:1px solid #d8c5a4;
+border:1px solid #d6cbe3;
 background:white">
 <option value="">اختاري الإجابة الصحيحة</option>
 <option value="0">الاختيار الأول</option>
@@ -836,7 +843,7 @@ resultsPanel.innerHTML = `
 
 <select id="resultsExam"
 style="width:100%;padding:13px;
-border:1px solid #d8c5a4;
+border:1px solid #d6cbe3;
 border-radius:10px;
 font-size:16px;background:white">
 <option value="">جميع الاختبارات</option>
@@ -845,13 +852,13 @@ font-size:16px;background:white">
 <input type="search" id="resultsSearch"
 placeholder="اكتبي اسم الطالبة..."
 style="width:100%;padding:13px;
-border:1px solid #d8c5a4;
+border:1px solid #d6cbe3;
 border-radius:10px;
 font-size:16px;background:white">
 <label>ترتيب النتائج</label>
 <select id="resultsSort"
 style="width:100%;padding:13px;
-border:1px solid #d8c5a4;
+border:1px solid #d6cbe3;
 border-radius:10px;
 font-size:16px;background:white">
 <option value="newest">أحدث مشاركة</option>
@@ -1190,7 +1197,7 @@ detailsButton.type = "button";
 
 detailsButton.textContent = "عرض تفاصيل الإجابات";
 
-detailsButton.style.background = "#b49a72";
+detailsButton.style.background = "#646e49";
 
 detailsButton.onclick = () => {
   showResultDetails(r.id, box);
@@ -1299,7 +1306,7 @@ card.innerHTML = `
 
 <select id="codeExam"
 style="width:100%;padding:13px;
-border:1px solid #d8c5a4;
+border:1px solid #d6cbe3;
 border-radius:10px;font-size:16px">
 </select>
 
@@ -1628,7 +1635,7 @@ if(matches.length!==1)return;
 const button=document.createElement("button");
 
 button.textContent="تعديل الاختبار";
-button.style.background="#b49a72";
+button.style.background="#646e49";
 
 button.onclick=()=>openEditExam(exam);
 
@@ -1647,7 +1654,7 @@ typeBox.innerHTML=`
 <select id="questionType"
 style="width:100%;padding:13px;
 font-size:16px;border-radius:10px;
-border:1px solid #d8c5a4;
+border:1px solid #d6cbe3;
 background:white;margin:8px 0">
 <option value="multiple_choice">
 اختيار من متعدد
@@ -2024,7 +2031,7 @@ let editingQuestionId=null;
 const cancelButton=document.createElement("button");
 
 cancelButton.textContent="إلغاء تعديل السؤال";
-cancelButton.style.background="#b49a72";
+cancelButton.style.background="#646e49";
 cancelButton.hidden=true;
 
 el("saveQuestion").after(cancelButton);
@@ -2190,7 +2197,7 @@ if(!cards[i])return;
 const button=document.createElement("button");
 
 button.textContent="تعديل السؤال";
-button.style.background="#b49a72";
+button.style.background="#646e49";
 button.disabled=exam.is_active;
 
 button.onclick=async()=>{
@@ -2306,7 +2313,7 @@ const count=q.question_type==="fill_blank"
 
 const info=document.createElement("p");
 
-info.style.color="#896b39";
+info.style.color="#505b36";
 info.style.fontWeight="bold";
 
 info.textContent=
@@ -2320,7 +2327,7 @@ info.textContent=
 const button=document.createElement("button");
 
 button.textContent="تحديد الدرجة";
-button.style.background="#8c7955";
+button.style.background="#626c49";
 button.disabled=exam.is_active;
 
 button.onclick=async()=>{
@@ -2432,7 +2439,7 @@ if(!summary){
 summary=document.createElement("div");
 summary.id="examQuestionsSummary";
 
-summary.style.background="#e6d7bd";
+summary.style.background="#e1d5ed";
 summary.style.padding="15px";
 summary.style.borderRadius="12px";
 summary.style.textAlign="center";
@@ -2465,9 +2472,9 @@ async function showResultDetails(resultId, box){
   panel.className = "result-details";
   panel.style.marginTop = "15px";
   panel.style.padding = "12px";
-  panel.style.border = "1px solid #d8c5a4";
+  panel.style.border = "1px solid #d6cbe3";
   panel.style.borderRadius = "12px";
-  panel.style.background = "#faf7ef";
+  panel.style.background = "#f7f2fb";
 
   box.appendChild(panel);
 
@@ -2544,7 +2551,7 @@ async function showResultDetails(resultId, box){
 
       const section = document.createElement("div");
 
-      section.style.borderTop = "1px solid #d8c5a4";
+      section.style.borderTop = "1px solid #d6cbe3";
       section.style.paddingTop = "12px";
       section.style.marginTop = "15px";
 
@@ -2628,7 +2635,7 @@ async function showResultDetails(resultId, box){
 
     close.type = "button";
     close.textContent = "إخفاء تفاصيل الإجابات";
-    close.style.background = "#8e7955";
+    close.style.background = "#646e49";
     close.onclick = ()=>panel.remove();
 
     panel.appendChild(close);
@@ -2854,7 +2861,7 @@ async function loadAdminAccounts(){
     const card = document.createElement("div");
 
     card.style.cssText =
-      "background:#fffaf0;border:1px solid #d4bd89;border-radius:14px;padding:15px;margin:12px 0;overflow-wrap:anywhere;";
+      "background:#faf6fc;border:1px solid #b6a7c9;border-radius:14px;padding:15px;margin:12px 0;overflow-wrap:anywhere;";
 
     const lines = [
       account.role === "owner"
@@ -2885,7 +2892,7 @@ async function loadAdminAccounts(){
 
       if(i === 0){
         p.style.fontWeight = "bold";
-        p.style.color = "#896b39";
+        p.style.color = "#505b36";
       }
 
       card.appendChild(p);
@@ -2896,7 +2903,7 @@ nameText.textContent =
   "👤 الاسم: " + (account.full_name || "غير محدد");
 
 nameText.style.fontWeight = "bold";
-nameText.style.color = "#896b39";
+nameText.style.color = "#505b36";
 
 card.appendChild(nameText);
 
@@ -2906,7 +2913,7 @@ nameBtn.type = "button";
 nameBtn.textContent = "✏️ تعديل الاسم";
 
 nameBtn.style.cssText =
-  "width:100%;margin-top:8px;background:#a88b50;color:white;";
+  "width:100%;margin-top:8px;background:#727e52;color:white;";
 
 nameBtn.onclick = async () => {
 
@@ -3019,7 +3026,7 @@ if(account.role === "group_admin"){
 
   const protectedText = document.createElement("p");
   protectedText.textContent = "🔒 حساب مالكة محمي";
-  protectedText.style.color = "#896b39";
+  protectedText.style.color = "#505b36";
   card.appendChild(protectedText);
 
 }
@@ -3082,7 +3089,7 @@ if(account.role === "group_admin"){
   }
 
   btn.disabled = true;
-  msg.style.color = "#896b39";
+  msg.style.color = "#505b36";
   msg.textContent = "جاري إنشاء الحساب...";
 
   try {
@@ -3208,7 +3215,7 @@ async function forgotPassword(){
     form.hidden = false;
     close.textContent = "إلغاء";
     el("changePasswordAccount").textContent = "";
-    say("جارٍ التحقق من الحساب...", "#896b39");
+    say("جارٍ التحقق من الحساب...", "#505b36");
     setBusy(true);
     dialog.showModal();
     try {
@@ -3248,7 +3255,7 @@ async function forgotPassword(){
     if (next !== confirmPassword) { say("كلمتا المرور الجديدتان غير متطابقتين."); return; }
     if (next === current) { say("اختاري كلمة مرور مختلفة عن كلمة المرور الحالية."); return; }
     setBusy(true);
-    say("جارٍ التحقق من كلمة المرور الحالية...", "#896b39");
+    say("جارٍ التحقق من كلمة المرور الحالية...", "#505b36");
     let updating = false;
     try {
       const {data: before, error: beforeError} = await db.auth.getUser();
@@ -3271,7 +3278,7 @@ async function forgotPassword(){
         say("تعذر تأكيد هوية الحساب. سجّلي الخروج ثم ادخلي مجددًا.");
         return;
       }
-      say("جارٍ حفظ كلمة المرور الجديدة...", "#896b39");
+      say("جارٍ حفظ كلمة المرور الجديدة...", "#505b36");
       updating = true;
       const {data, error} = await db.auth.updateUser({password: next, current_password: current});
       if (error) {
@@ -3320,15 +3327,15 @@ async function forgotPassword(){
   const dialog = document.createElement("dialog");
   dialog.id = "certificateDialog";
   dialog.setAttribute("aria-labelledby", "certificateDialogTitle");
-  dialog.style.cssText = "width:min(92vw,520px);max-height:85vh;overflow:auto;border:1px solid #d8c7a3;border-radius:20px;background:#fffdf8;color:#665139;padding:22px;";
+  dialog.style.cssText = "width:min(92vw,520px);max-height:85vh;overflow:auto;border:1px solid #d6cbe3;border-radius:20px;background:#fdfbff;color:#3d4035;padding:22px;";
   dialog.innerHTML = `
     <h2 id="certificateDialogTitle">📜 الشهادة الإلكترونية</h2>
     <div id="certificateDialogDetails"></div>
     <button type="button" id="certificatePdf">⬇️ تنزيل الشهادة PDF مباشرة</button>
     <p id="certificatePdfStatus" role="status" aria-live="polite" style="text-align:center;margin:4px 0"></p>
-    <a id="certificatePdfOpen" hidden target="_blank" rel="noopener" style="display:block;text-align:center;color:#896b39;padding:8px">فتح ملف PDF للمشاركة أو الحفظ</a>
+    <a id="certificatePdfOpen" hidden target="_blank" rel="noopener" style="display:block;text-align:center;color:#505b36;padding:8px">فتح ملف PDF للمشاركة أو الحفظ</a>
     <button type="button" id="certificatePrint">عرض الشهادة للطباعة (خيار إضافي)</button>
-    <button type="button" id="certificateClose" style="background:#b49a72">إغلاق</button>`;
+    <button type="button" id="certificateClose" style="background:#646e49">إغلاق</button>`;
   document.body.appendChild(dialog);
   let certificate = null;
   let busy = false;
@@ -3355,23 +3362,23 @@ async function forgotPassword(){
     certificate = row;
     const target = el("certificateDialogDetails");
     target.replaceChildren();
-    target.style.textAlign = "center";
+    target.style.cssText = "text-align:center;background:#f4eff9;border:2px solid #8a9664;border-radius:14px;padding:16px 10px;";
 
     const logo = document.createElement("img");
     logo.src = certificateLogoUrl;
     logo.alt = "شعار المركز";
-    logo.style.cssText = "display:block;margin:0 auto 12px;width:92px;height:92px;object-fit:cover;border-radius:50%;border:2px solid #b99a50;box-shadow:0 4px 15px rgba(137,107,57,0.18);";
+    logo.style.cssText = "display:block;margin:0 auto 12px;width:92px;height:92px;object-fit:cover;border-radius:50%;border:2px solid #8a9664;box-shadow:0 4px 15px rgba(80,91,54,0.18);";
     target.appendChild(logo);
 
     makeText(target,"div","﷽").style.cssText = "font-size:25px;margin:0 0 6px;";
-    makeText(target,"h3","مركز عباد الرحمن لإقراء وتحفيظ القرآن الكريم").style.cssText = "color:#896b39;margin:0 0 6px;font-size:22px;";
-    makeText(target,"div","❧ ✦ ❧").style.cssText = "color:#b99a50;letter-spacing:6px;margin:0 0 10px;";
-    makeText(target,"h3","شهادة إتمام اختبار").style.cssText = "color:#896b39;margin:0 0 10px;font-size:26px;";
+    makeText(target,"h3","مركز عباد الرحمن لإقراء وتحفيظ القرآن الكريم").style.cssText = "color:#505b36;margin:0 0 6px;font-size:22px;";
+    makeText(target,"div","❧ ✦ ❧").style.cssText = "color:#8a9664;letter-spacing:6px;margin:0 0 10px;";
+    makeText(target,"h3","شهادة إتمام اختبار").style.cssText = "color:#505b36;margin:0 0 10px;font-size:26px;";
     makeText(target,"p","يشهد المركز بأن الطالبة").style.cssText = "margin:5px 0;";
-    makeText(target,"h3",row.student_name).style.cssText = "color:#896b39;margin:6px 0 8px;font-size:28px;overflow-wrap:anywhere;";
+    makeText(target,"h3",row.student_name).style.cssText = "color:#505b36;margin:6px 0 8px;font-size:28px;overflow-wrap:anywhere;";
     makeText(target,"p","قد أتمت اختبار: "+row.exam_title).style.cssText = "margin:5px 0;overflow-wrap:anywhere;";
     makeText(target,"p","المجموعة: "+row.group_name).style.cssText = "margin:5px 0;overflow-wrap:anywhere;";
-    makeText(target,"p","الدرجة: "+row.score+" / "+row.total_questions+" — النسبة: "+row.percentage+"%").style.cssText = "margin:10px 0;font-weight:bold;color:#896b39;";
+    makeText(target,"p","الدرجة: "+row.score+" / "+row.total_questions+" — النسبة: "+row.percentage+"%").style.cssText = "margin:10px 0;font-weight:bold;color:#505b36;";
     makeText(target,"p","تاريخ الإصدار: "+formatDate(row.issued_at)).style.cssText = "margin:5px 0;";
     makeText(target,"p","شهادة معتمدة إلكترونيًا من إدارة المركز").style.cssText = "margin:16px 0 6px;font-size:13px;";
     const number = makeText(target,"p",row.certificate_number);
@@ -3465,12 +3472,12 @@ async function forgotPassword(){
     if (!ctx) throw new Error('canvas unavailable');
     const W=1200,H=848.5,cx=W/2;
     ctx.scale(2,2);
-    ctx.fillStyle='#fffdf8';ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='#b99a50';ctx.lineWidth=3;ctx.strokeRect(24,24,W-48,H-48);
+    ctx.fillStyle='#f4eff9';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#8a9664';ctx.lineWidth=3;ctx.strokeRect(24,24,W-48,H-48);
     ctx.lineWidth=1.2;ctx.strokeRect(36,36,W-72,H-72);
     const font=(size,bold)=>`${bold?'bold':'normal'} ${size}px Tahoma, Arial, sans-serif`;
     const items=[];
-    function add(value,size,bold=false,color='#665139',gap=8,direction='rtl') {
+    function add(value,size,bold=false,color='#3d4035',gap=8,direction='rtl') {
       const text=String(value??'').replace(/\s+/g,' ').trim();
       ctx.font=font(size,bold);ctx.direction=direction;
       const words=text.split(' '), lines=[];let line='';
@@ -3478,18 +3485,18 @@ async function forgotPassword(){
       if(line)lines.push(line);
       items.push({lines,size,bold,color,gap,direction,height:lines.length*size*1.37+gap});
     }
-    add('بسم الله الرحمن الرحيم',27,false,'#665139',5);
-    add('مركز عباد الرحمن لإقراء وتحفيظ القرآن الكريم',31,true,'#896b39',12);
-    add('❧  ✦  ❧',23,false,'#b99a50',7);
-    add('شهادة إتمام اختبار',46,true,'#896b39',14);
-    add('يشهد المركز بأن الطالبة',25,false,'#665139',5);
-    add(row.student_name,46,true,'#896b39',12);
-    add('قد أتمت اختبار: '+row.exam_title,29,false,'#665139',6);
-    add('مجموعة: '+row.group_name,25,false,'#665139',13);
-    add('الدرجة: '+row.score+' من '+row.total_questions+' — النسبة: '+row.percentage+'٪',32,true,'#896b39',12);
-    add('تاريخ الإصدار: '+formatDate(row.issued_at),23,false,'#665139',9);
-    add('شهادة معتمدة إلكترونيًا من إدارة المركز',20,false,'#665139',3);
-    add(row.certificate_number,17,false,'#665139',0,'ltr');
+    add('بسم الله الرحمن الرحيم',27,false,'#3d4035',5);
+    add('مركز عباد الرحمن لإقراء وتحفيظ القرآن الكريم',31,true,'#505b36',12);
+    add('❧  ✦  ❧',23,false,'#8a9664',7);
+    add('شهادة إتمام اختبار',46,true,'#505b36',14);
+    add('يشهد المركز بأن الطالبة',25,false,'#3d4035',5);
+    add(row.student_name,46,true,'#505b36',12);
+    add('قد أتمت اختبار: '+row.exam_title,29,false,'#3d4035',6);
+    add('مجموعة: '+row.group_name,25,false,'#3d4035',13);
+    add('الدرجة: '+row.score+' من '+row.total_questions+' — النسبة: '+row.percentage+'٪',32,true,'#505b36',12);
+    add('تاريخ الإصدار: '+formatDate(row.issued_at),23,false,'#3d4035',9);
+    add('شهادة معتمدة إلكترونيًا من إدارة المركز',20,false,'#3d4035',3);
+    add(row.certificate_number,17,false,'#3d4035',0,'ltr');
     const logoSize=112, logoGap=12;
     const total=logoSize+logoGap+items.reduce((sum,item)=>sum+item.height,0);
     const scale=Math.min(1,(H-102)/total);
@@ -3556,12 +3563,12 @@ async function forgotPassword(){
       const doc=win.document;
       doc.open();
       doc.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شهادة إتمام اختبار</title><style>
-      *{box-sizing:border-box}body{margin:0;background:#eee7db;color:#665139;font-family:Tahoma,Arial,sans-serif;text-align:center} .actions{padding:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{font:inherit;background:#896b39;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer}.sheet{width:min(1100px,96%);min-height:660px;margin:10px auto 25px;padding:18px;background:#fffdf8;border:3px solid #b99a50}.inner{border:1px solid #b99a50;min-height:620px;padding:22px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center}.logo{width:102px;height:102px;object-fit:cover;border-radius:50%;border:1px solid #b99a50}.basmala{font-size:27px;margin:5px 0}.center{font-size:23px;color:#896b39;margin:5px 0}.ornament{color:#b99a50;letter-spacing:8px;margin:8px 0}.certTitle{font-size:38px;margin:8px 0;color:#896b39}.student{font-size:34px;color:#896b39;margin:8px 0;font-weight:bold;overflow-wrap:anywhere;max-width:100%}.line{font-size:19px;margin:5px 0;overflow-wrap:anywhere;max-width:100%}.footer{font-size:13px;margin:20px 0 0;overflow-wrap:anywhere;max-width:100%}.serial{direction:ltr;font-size:12px;overflow-wrap:anywhere}.score{font-weight:bold;font-size:24px;color:#896b39;margin:12px 0}.note{font-size:14px;padding:0 12px}.date{font-size:15px;margin:8px 0}@media screen and (max-width:600px){.inner{padding:15px 10px}.center{font-size:19px}.student{font-size:27px}.certTitle{font-size:29px}}
+      *{box-sizing:border-box}body{margin:0;background:#e1d5ed;color:#3d4035;font-family:Tahoma,Arial,sans-serif;text-align:center} .actions{padding:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{font:inherit;background:#505b36;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer}.sheet{width:min(1100px,96%);min-height:660px;margin:10px auto 25px;padding:18px;background:#f4eff9;border:3px solid #8a9664}.inner{border:1px solid #8a9664;min-height:620px;padding:22px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center}.logo{width:102px;height:102px;object-fit:cover;border-radius:50%;border:1px solid #8a9664}.basmala{font-size:27px;margin:5px 0}.center{font-size:23px;color:#505b36;margin:5px 0}.ornament{color:#8a9664;letter-spacing:8px;margin:8px 0}.certTitle{font-size:38px;margin:8px 0;color:#505b36}.student{font-size:34px;color:#505b36;margin:8px 0;font-weight:bold;overflow-wrap:anywhere;max-width:100%}.line{font-size:19px;margin:5px 0;overflow-wrap:anywhere;max-width:100%}.footer{font-size:13px;margin:20px 0 0;overflow-wrap:anywhere;max-width:100%}.serial{direction:ltr;font-size:12px;overflow-wrap:anywhere}.score{font-weight:bold;font-size:24px;color:#505b36;margin:12px 0}.note{font-size:14px;padding:0 12px}.date{font-size:15px;margin:8px 0}@media screen and (max-width:600px){.inner{padding:15px 10px}.center{font-size:19px}.student{font-size:27px}.certTitle{font-size:29px}}
       @page{size:A4 landscape;margin:8mm}
       @media print{
         html,body{background:white;margin:0;padding:0;line-height:1.2}
         .actions,.note{display:none!important}
-        .sheet{width:100%;max-width:none;margin:0;padding:2.5mm;border:2px solid #b99a50;min-height:0;break-inside:avoid;page-break-inside:avoid}
+        .sheet{width:100%;max-width:none;margin:0;padding:2.5mm;border:2px solid #8a9664;min-height:0;break-inside:avoid;page-break-inside:avoid}
         .inner{min-height:158mm;padding:4mm 8mm;justify-content:center;gap:0;break-inside:avoid;page-break-inside:avoid}
         .inner>*{flex-shrink:0;max-width:100%;line-height:1.2}
         .logo{width:22mm;height:22mm;object-fit:contain;margin:0 0 1mm}
@@ -3619,7 +3626,7 @@ async function forgotPassword(){
   async function choose(id){generation++;selected=id||null;clearDetails();el('competitionQuestionForm').reset();el('competitionDetails').hidden=!selected;if(!selected)return;const g=generation,c=entries.find(x=>x.id===selected);el('competitionSelectedTitle').textContent=c?.title||'';el('competitionState').textContent=labels[c?.status]||'';await loadQuestions(g,id);if(valid(g,id))await refresh(g,id);}
   async function loadQuestions(g,id){const rows=await getList('competition_questions','id,position,question,options,correct_option,duration_seconds',q=>q.eq('competition_id',id).order('position'));if(!valid(g,id))return;const list=el('competitionQuestionList');list.replaceChildren();el('competitionQuestionCount').textContent='('+rows.length+')';el('competitionOpenRegistration').disabled=!rows.length;for(const q of rows){const box=make('div');box.className='card';box.append(make('strong',q.position+'. '+q.question),make('p','المدة: '+q.duration_seconds+' ثانية'));q.options.forEach((o,i)=>{const line=make('p',(i+1)+'. '+o+(i+1===q.correct_option?' ✓':' '));if(i+1===q.correct_option)line.style.color='#347044';box.append(line);});list.append(box);}if(!rows.length)list.append(make('p','لا توجد أسئلة بعد.'));}
   function duration(ms){if(ms===null||ms===undefined)return '—';const n=Math.max(0,Math.floor(Number(ms)));return Math.floor(n/60000)+':'+String(Math.floor(n/1000)%60).padStart(2,'0')+'.'+String(n%1000).padStart(3,'0');}
-  function renderRows(){if(!latest)return;const rows=[...latest.participants];if(el('competitionSort').value==='speed')rows.sort((a,b)=>(a.speed_rank??Infinity)-(b.speed_rank??Infinity)||a.participant_name.localeCompare(b.participant_name,'ar'));const box=el('competitionRows');box.replaceChildren();const table=make('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:13px;text-align:right;min-width:780px';const head=make('thead'),hr=make('tr');for(const h of ['ترتيب النتيجة','ترتيب السرعة','الاسم','البريد الإلكتروني','الحالة','صحيح','خطأ','دون إجابة','وقت الإنجاز']){const th=make('th',h);th.scope='col';th.style.cssText='background:#e6d7bd;padding:8px;border:1px solid #d8c7a3';hr.append(th);}head.append(hr);table.append(head);const body=make('tbody');for(const p of rows){const tr=make('tr');const state=p.finished_at?'أنهت المسابقة':latest.status==='registration'?'مسجلة – انتظار البدء':'السؤال '+Math.min(p.current_position,latest.total_questions)+' / '+latest.total_questions;[p.result_rank??'—',p.speed_rank??'—',p.participant_name,p.email,state,p.correct,p.wrong,p.unanswered,duration(p.elapsed_ms)].forEach((v,i)=>{const td=make('td',v);td.style.cssText='padding:8px;border:1px solid #d8c7a3;overflow-wrap:anywhere';if(i===5)td.style.color='#347044';if(i===6)td.style.color='#a65d57';tr.append(td);});body.append(tr);}table.append(body);box.append(table);if(!rows.length)box.append(make('p','لا توجد مشاركات مسجلات حتى الآن.'));el('competitionExport').disabled=!rows.length;}
+  function renderRows(){if(!latest)return;const rows=[...latest.participants];if(el('competitionSort').value==='speed')rows.sort((a,b)=>(a.speed_rank??Infinity)-(b.speed_rank??Infinity)||a.participant_name.localeCompare(b.participant_name,'ar'));const box=el('competitionRows');box.replaceChildren();const table=make('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:13px;text-align:right;min-width:780px';const head=make('thead'),hr=make('tr');for(const h of ['ترتيب النتيجة','ترتيب السرعة','الاسم','البريد الإلكتروني','الحالة','صحيح','خطأ','دون إجابة','وقت الإنجاز']){const th=make('th',h);th.scope='col';th.style.cssText='background:#e1d5ed;padding:8px;border:1px solid #d6cbe3';hr.append(th);}head.append(hr);table.append(head);const body=make('tbody');for(const p of rows){const tr=make('tr');const state=p.finished_at?'أنهت المسابقة':latest.status==='registration'?'مسجلة – انتظار البدء':'السؤال '+Math.min(p.current_position,latest.total_questions)+' / '+latest.total_questions;[p.result_rank??'—',p.speed_rank??'—',p.participant_name,p.email,state,p.correct,p.wrong,p.unanswered,duration(p.elapsed_ms)].forEach((v,i)=>{const td=make('td',v);td.style.cssText='padding:8px;border:1px solid #d6cbe3;overflow-wrap:anywhere';if(i===5)td.style.color='#347044';if(i===6)td.style.color='#a65d57';tr.append(td);});body.append(tr);}table.append(body);box.append(table);if(!rows.length)box.append(make('p','لا توجد مشاركات مسجلات حتى الآن.'));el('competitionExport').disabled=!rows.length;}
   function render(d){latest=d;el('competitionState').textContent=labels[d.status]||d.status;el('competitionDraft').hidden=d.status!=='draft';el('competitionStart').hidden=d.status!=='registration';el('competitionStart').disabled=d.registered===0;const stats=el('competitionStats');stats.replaceChildren();for(const [value,label] of [[d.total_questions,'الأسئلة'],[d.registered,'المسجلات'],[d.finished,'أنهين المسابقة'],[d.remaining,'لم ينهين المسابقة']]){const n=make('div');n.className='statBox';n.append(make('strong',value),make('span',label));stats.append(n);}const leaders=el('competitionLeaders');leaders.replaceChildren();const first=d.participants.filter(p=>p.result_rank===1);const fast=d.participants.filter(p=>p.speed_rank===1);const best=d.participants.reduce((m,p)=>Math.max(m,Number(p.correct)),0);if(d.participants.length && d.status!=='registration' && d.status!=='draft'){leaders.append(make('p','أعلى عدد إجابات صحيحة حتى الآن: '+best));}if(first.length)leaders.append(make('p',(d.status==='finished'?'🏆 المركز الأول: ':'🏆 المتصدرة مؤقتًا من بين من أنهين: ')+first.map(p=>p.participant_name).join('، ')));if(fast.length)leaders.append(make('p','⚡ أول من أنهت / الأسرع: '+fast.map(p=>p.participant_name).join('، ')+' — '+duration(fast[0].elapsed_ms)));renderRows();el('competitionLiveStatus').textContent='آخر تحديث: '+new Date(d.server_time).toLocaleTimeString('ar')+(d.status==='running'||d.status==='registration'?' — تحديث تلقائي كل 3 ثوانٍ':'');const entry=entries.find(x=>x.id===d.competition_id);if(entry){entry.status=d.status;const opt=Array.from(el('competitionPicker').options).find(o=>o.value===entry.id);if(opt)opt.textContent=entry.title+' — '+(labels[d.status]||d.status);}}
   async function refresh(g=generation,id=selected){if(!id||!valid(g,id))return;const serial=++refreshSerial;try{const d=await rpc('competition_dashboard',{p_competition_id:id});if(valid(g,id)&&serial===refreshSerial)render(d);}catch(e){if(valid(g,id)&&serial===refreshSerial){latest=null;el('competitionStats').replaceChildren();el('competitionLeaders').replaceChildren();el('competitionRows').replaceChildren();el('competitionExport').disabled=true;el('competitionDraft').hidden=true;el('competitionStart').hidden=true;el('competitionLiveStatus').textContent='تعذر تحديث المتابعة: '+err(e);}}}
   async function poll(){if(busy||polling||!active()||!selected||!['registration','running'].includes(latest?.status||entries.find(x=>x.id===selected)?.status))return;polling=true;try{await refresh();}finally{polling=false;}}
@@ -3634,6 +3641,43 @@ async function forgotPassword(){
   el('competitionRefreshDashboard').onclick=()=>run(()=>refresh());el('competitionSort').onchange=renderRows;
   el('competitionExport').onclick=()=>{if(!active()||!latest?.participants.length)return;const escapeCSV=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};const rows=[['ترتيب النتيجة','ترتيب السرعة','الاسم','البريد الإلكتروني','صحيح','خطأ','دون إجابة','وقت الإنجاز بالمللي ثانية'],...latest.participants.map(p=>[p.result_rank,p.speed_rank,p.participant_name,p.email,p.correct,p.wrong,p.unanswered,p.elapsed_ms])];const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(escapeCSV).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=make('a');a.href=url;a.download='نتائج-المسابقة.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);};
   window.addEventListener('pagehide',stop);window.addEventListener('pageshow',()=>{if(active()&&timer===null)timer=setInterval(poll,3000);});
+})();
+</script>
+
+<script id="password-visibility-script">
+(() => {
+  const fields = ['password','changePasswordCurrent','changePasswordNew','changePasswordConfirm'];
+  const controls = new Map();
+  for (const id of fields) {
+    const input = document.getElementById(id);
+    if (!input || input.type !== 'password') continue;
+    if (id === 'password') input.autocomplete = 'current-password';
+    const wrap = document.createElement('div');
+    wrap.className = 'password-field';
+    input.before(wrap); wrap.append(input);
+    const toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'password-visibility';
+    toggle.setAttribute('aria-controls', id);
+    const label = document.querySelector('label[for="'+id+'"]')?.textContent || 'كلمة المرور';
+    function setVisible(visible) {
+      input.type = visible ? 'text' : 'password';
+      toggle.textContent = visible ? 'إخفاء' : 'إظهار';
+      toggle.setAttribute('aria-label', (visible ? 'إخفاء ' : 'إظهار ') + label);
+      toggle.setAttribute('aria-pressed', String(visible));
+    }
+    setVisible(false);
+    toggle.addEventListener('click', () => { if (!input.disabled) setVisible(input.type === 'password'); });
+    wrap.append(toggle); controls.set(id, () => setVisible(false));
+  }
+  function hideAll() { for (const reset of controls.values()) reset(); }
+  const login = document.getElementById('login');
+  login?.querySelector('button[onclick="signIn()"]')?.addEventListener('click', hideAll, true);
+  const form = document.getElementById('changePasswordForm');
+  form?.addEventListener('reset', hideAll);
+  form?.addEventListener('submit', hideAll, true);
+  document.getElementById('changePasswordDialog')?.addEventListener('close', hideAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hideAll(); });
+  window.addEventListener('pagehide', hideAll);
 })();
 </script>
 </body>
