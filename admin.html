@@ -3409,7 +3409,27 @@ async function forgotPassword(){
       const doc=win.document;
       doc.open();
       doc.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شهادة إتمام اختبار</title><style>
-      *{box-sizing:border-box}body{margin:0;background:#eee7db;color:#665139;font-family:Tahoma,Arial,sans-serif;text-align:center} .actions{padding:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{font:inherit;background:#896b39;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer}.sheet{width:min(1100px,96%);min-height:660px;margin:10px auto 25px;padding:18px;background:#fffdf8;border:3px solid #b99a50}.inner{border:1px solid #b99a50;min-height:620px;padding:22px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center}.logo{width:102px;height:102px;object-fit:cover;border-radius:50%;border:1px solid #b99a50}.basmala{font-size:27px;margin:5px 0}.center{font-size:23px;color:#896b39;margin:5px 0}.ornament{color:#b99a50;letter-spacing:8px;margin:8px 0}.certTitle{font-size:38px;margin:8px 0;color:#896b39}.student{font-size:34px;color:#896b39;margin:8px 0;font-weight:bold;overflow-wrap:anywhere;max-width:100%}.line{font-size:19px;margin:5px 0;overflow-wrap:anywhere;max-width:100%}.footer{font-size:13px;margin:20px 0 0;overflow-wrap:anywhere;max-width:100%}.serial{direction:ltr;font-size:12px;overflow-wrap:anywhere}.score{font-weight:bold;font-size:24px;color:#896b39;margin:12px 0}.note{font-size:14px;padding:0 12px}.date{font-size:15px;margin:8px 0}@media(max-width:600px){.inner{padding:15px 10px}.center{font-size:19px}.student{font-size:27px}.certTitle{font-size:29px}}@page{size:A4 landscape;margin:8mm}@media print{html,body{background:white;margin:0;padding:0}.actions,.note{display:none!important}.sheet{width:100%;margin:0;padding:3mm;border:2px solid #b99a50;min-height:0;break-inside:avoid}.inner{min-height:175mm;padding:5mm 8mm}.logo{width:18mm;height:18mm}.center{font-size:18px}.certTitle{font-size:30px}.student{font-size:28px}.line{font-size:17px}.score{font-size:21px}.footer{margin-top:10px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+      *{box-sizing:border-box}body{margin:0;background:#eee7db;color:#665139;font-family:Tahoma,Arial,sans-serif;text-align:center} .actions{padding:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{font:inherit;background:#896b39;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer}.sheet{width:min(1100px,96%);min-height:660px;margin:10px auto 25px;padding:18px;background:#fffdf8;border:3px solid #b99a50}.inner{border:1px solid #b99a50;min-height:620px;padding:22px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center}.logo{width:102px;height:102px;object-fit:cover;border-radius:50%;border:1px solid #b99a50}.basmala{font-size:27px;margin:5px 0}.center{font-size:23px;color:#896b39;margin:5px 0}.ornament{color:#b99a50;letter-spacing:8px;margin:8px 0}.certTitle{font-size:38px;margin:8px 0;color:#896b39}.student{font-size:34px;color:#896b39;margin:8px 0;font-weight:bold;overflow-wrap:anywhere;max-width:100%}.line{font-size:19px;margin:5px 0;overflow-wrap:anywhere;max-width:100%}.footer{font-size:13px;margin:20px 0 0;overflow-wrap:anywhere;max-width:100%}.serial{direction:ltr;font-size:12px;overflow-wrap:anywhere}.score{font-weight:bold;font-size:24px;color:#896b39;margin:12px 0}.note{font-size:14px;padding:0 12px}.date{font-size:15px;margin:8px 0}@media screen and (max-width:600px){.inner{padding:15px 10px}.center{font-size:19px}.student{font-size:27px}.certTitle{font-size:29px}}
+      @page{size:A4 landscape;margin:8mm}
+      @media print{
+        html,body{background:white;margin:0;padding:0;line-height:1.2}
+        .actions,.note{display:none!important}
+        .sheet{width:100%;max-width:none;margin:0;padding:2.5mm;border:2px solid #b99a50;min-height:0;break-inside:avoid;page-break-inside:avoid}
+        .inner{min-height:158mm;padding:4mm 8mm;justify-content:center;gap:0;break-inside:avoid;page-break-inside:avoid}
+        .inner>*{flex-shrink:0;max-width:100%;line-height:1.2}
+        .logo{width:22mm;height:22mm;object-fit:contain;margin:0 0 1mm}
+        .basmala{font-size:18pt;margin:0.8mm 0}
+        .center{font-size:17pt;margin:1mm 0}
+        .ornament{font-size:12pt;margin:1mm 0}
+        .certTitle{font-size:24pt;margin:1mm 0 2mm}
+        .student{font-size:25pt;margin:1mm 0 2mm}
+        .line{font-size:14pt;margin:0.8mm 0}
+        .score{font-size:17pt;margin:2mm 0}
+        .date{font-size:11pt;margin:1mm 0}
+        .footer{font-size:10pt;margin:2mm 0 0}
+        .serial{font-size:9pt;margin:0.8mm 0 0}
+        *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      }
       </style></head><body><div class="actions"><button id="printBtn">طباعة / حفظ PDF</button><button id="closeBtn">إغلاق</button></div><p class="note">اختاري حفظ بصيغة PDF من نافذة الطباعة إذا أردتِ تنزيل الشهادة.</p><div class="sheet"><div class="inner" id="paper"></div></div></body></html>`);
       doc.close();
       const paper=doc.getElementById("paper");
