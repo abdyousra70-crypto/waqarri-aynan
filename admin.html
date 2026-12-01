@@ -185,6 +185,19 @@ input:focus, select:focus, textarea:focus {
 .password-field .password-visibility{flex:0 0 auto;width:auto;min-width:64px;min-height:44px;padding:10px 12px;background:#eee7f5;color:#505b36;border:1px solid #b6a7c9;font-size:14px;box-shadow:none}
 .password-visibility:focus-visible{outline:2px solid #505b36;outline-offset:2px}
 </style>
+<style id="library-admin-style">
+#libraryAdmin select{width:100%;padding:12px;font:inherit;margin:8px 0}
+#libraryAdmin .libCheck{display:flex;align-items:center;gap:10px;margin:10px 0;cursor:pointer}
+#libraryAdmin .libCheck input{width:20px;height:20px;flex:none;accent-color:#505b36;margin:0}
+#libraryAdmin .libRow{border:1px solid #d6cbe3;border-radius:12px;padding:12px;margin:10px 0;background:#f4eff9;overflow-wrap:anywhere}
+#libraryAdmin .libRow p,#libraryAdmin .libNote{font-size:13px;margin:5px 0}
+#libraryAdmin .libActions{display:flex;flex-wrap:wrap;gap:6px}
+#libraryAdmin .libActions button{width:auto;flex:1;min-width:90px;font-size:14px;margin:4px 0}
+#libraryAdmin .libSecondary{background:#e1d5ed;color:#505b36;border:1px solid #b6a7c9}
+#libraryAdmin .libDanger{background:#a65d57}
+#libraryAdmin .libPreview{display:block;color:#505b36;padding:10px}
+#libraryMessage{white-space:pre-wrap;overflow-wrap:anywhere;color:#505b36;font-weight:bold}
+</style>
 </head>
 <body>
 <header>
@@ -220,6 +233,7 @@ style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px so
  <button onclick="showSupervisors()">👥 إدارة المشرفات</button>
 <button onclick="showAdminAccounts()">👤 إدارة الحسابات</button>
 <button type="button" id="competitionAdminButton">🏆 إدارة المسابقات التفاعلية</button>
+<button type="button" id="libraryAdminButton">📚 إدارة المكتبة الإلكترونية</button>
 
  <h3>إضافة مجموعة جديدة</h3>
 <input id="groupName" placeholder="اسم المجموعة">
@@ -371,6 +385,44 @@ style="margin-top:20px;width:100%;">
 <div id="exams"></div>
 <button onclick="loadExams()">تحديث القائمة</button>
 </div>
+</section>
+
+<section id="libraryAdmin" class="card" hidden>
+  <button type="button" id="libraryBack">↩️ العودة إلى إدارة المركز</button>
+  <h2 style="text-align:center;color:#505b36">📚 إدارة المكتبة الإلكترونية</h2>
+  <p>مكتبة مشتركة لجميع مجموعات المركز. انشري فقط الكتب المسموح بتوزيعها.</p>
+  <p id="libraryMessage" role="status" aria-live="polite"></p>
+  <fieldset id="libraryControls" style="border:0;padding:0;margin:0;min-width:0">
+    <button type="button" id="libraryReload">تحديث المكتبة</button>
+    <div class="card">
+      <h3 id="libraryCategoryHeading">إضافة قسم جديد</h3>
+      <form id="libraryCategoryForm">
+        <label for="libraryCategoryName">اسم القسم</label><input id="libraryCategoryName" maxlength="150" required>
+        <label for="libraryCategoryDescription">وصف القسم (اختياري)</label><textarea id="libraryCategoryDescription" maxlength="1500"></textarea>
+        <label for="libraryCategoryOrder">ترتيب العرض (الأقل أولاً)</label><input id="libraryCategoryOrder" type="number" min="0" max="999999" value="0" required>
+        <label class="libCheck"><input id="libraryCategoryPublished" type="checkbox" checked> إظهار القسم للزوار</label>
+        <button type="submit">حفظ القسم</button><button type="button" id="libraryCategoryCancel" class="libSecondary" hidden>إلغاء التعديل</button>
+      </form>
+      <h3>الأقسام الموجودة</h3><div id="libraryCategoryList"></div>
+    </div>
+    <div class="card">
+      <h3 id="libraryBookHeading">إضافة كتاب جديد</h3>
+      <form id="libraryBookForm">
+        <label for="libraryBookCategory">القسم</label><select id="libraryBookCategory" required></select>
+        <label for="libraryBookTitle">اسم الكتاب</label><input id="libraryBookTitle" required maxlength="250">
+        <label for="libraryBookAuthor">المؤلف (اختياري)</label><input id="libraryBookAuthor" maxlength="200">
+        <label for="libraryBookDescription">الوصف (اختياري)</label><textarea id="libraryBookDescription" maxlength="2000"></textarea>
+        <label for="libraryBookFile">ملف الكتاب PDF (حتى 50 MB)</label><input id="libraryBookFile" type="file" accept="application/pdf,.pdf" required>
+        <p id="libraryExistingFile" class="libNote" hidden>اتركي الملف فارغًا للاحتفاظ بالنسخة الحالية.</p>
+        <label for="libraryBookCover">صورة الغلاف (اختياري، حتى 5 MB)</label><input id="libraryBookCover" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+        <label class="libCheck" id="libraryRemoveCoverLabel" hidden><input id="libraryRemoveCover" type="checkbox"> حذف الغلاف الحالي</label>
+        <label for="libraryBookOrder">ترتيب العرض</label><input id="libraryBookOrder" type="number" min="0" max="999999" value="0" required>
+        <label class="libCheck"><input id="libraryBookPublished" type="checkbox"> نشر الكتاب للزوار</label>
+        <button type="submit">حفظ الكتاب</button><button type="button" id="libraryBookCancel" class="libSecondary" hidden>إلغاء التعديل</button>
+      </form>
+    </div>
+    <div class="card"><h3>الكتب الموجودة</h3><label for="libraryFilter">عرض القسم</label><select id="libraryFilter"></select><div id="libraryBookList"></div></div>
+  </fieldset>
 </section>
 
 <section id="competitionAdmin" class="card" hidden>
@@ -3678,6 +3730,40 @@ async function forgotPassword(){
   document.getElementById('changePasswordDialog')?.addEventListener('close', hideAll);
   document.addEventListener('visibilitychange', () => { if (document.hidden) hideAll(); });
   window.addEventListener('pagehide', hideAll);
+})();
+</script>
+<script id="library-admin-script">
+(()=>{
+  const section=el('libraryAdmin'), controls=el('libraryControls'), store=db.storage.from('library-files');
+  let categories=[], books=[], editingCategory=null, editingBook=null, busy=false, actor=null;
+  const active=()=>!section.hidden&&el('login').hidden&&currentAdminRole==='owner'&&actor===currentAdminUserId&&!!actor;
+  const val=id=>el(id).value.trim(), checked=id=>el(id).checked;
+  const msg=s=>{el('libraryMessage').textContent=s;};
+  const make=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);return n;};
+  function button(text,fn,kind=''){const b=make('button',text);b.type='button';b.className=kind;b.onclick=fn;return b;}
+  async function result(q){const {data,error}=await q;if(error)throw error;return data;}
+  async function run(fn){if(busy||!active())return;busy=true;controls.disabled=true;el('libraryBack').disabled=true;msg('جارٍ التنفيذ...');try{if(!await result(db.rpc('can_manage_competitions')))throw new Error('لا توجد صلاحية لإدارة المكتبة.');const message=await fn();if(active())msg(message||'');}catch(e){if(active())msg('تعذر إكمال العملية: '+(e?.message||'خطأ غير متوقع')+' — حدّثي القائمة قبل إعادة المحاولة.');}finally{busy=false;controls.disabled=false;el('libraryBack').disabled=false;}}
+  async function all(table,filter){const rows=[];for(let i=0;;i+=200){let q=db.from(table).select('*');if(filter)q=filter(q);const page=await result(q.order('sort_order').order('id').range(i,i+199));rows.push(...page);if(page.length<200)return rows;}}
+  function options(id,placeholder,selected){const s=el(id);s.replaceChildren(new Option(placeholder,''));for(const c of categories)s.add(new Option(c.name+(c.is_published?'':' (مخفي)'),c.id));s.value=categories.some(c=>c.id===selected)?selected:'';}
+  function categoryReset(){editingCategory=null;el('libraryCategoryForm').reset();el('libraryCategoryHeading').textContent='إضافة قسم جديد';el('libraryCategoryCancel').hidden=true;}
+  function bookReset(){editingBook=null;el('libraryBookForm').reset();el('libraryBookFile').required=true;el('libraryExistingFile').hidden=true;el('libraryRemoveCoverLabel').hidden=true;el('libraryBookHeading').textContent='إضافة كتاب جديد';el('libraryBookCancel').hidden=true;}
+  function categoryEdit(c){if(busy||!active())return;editingCategory=c;el('libraryCategoryName').value=c.name;el('libraryCategoryDescription').value=c.description||'';el('libraryCategoryOrder').value=c.sort_order;el('libraryCategoryPublished').checked=c.is_published;el('libraryCategoryHeading').textContent='تعديل القسم';el('libraryCategoryCancel').hidden=false;el('libraryCategoryHeading').scrollIntoView({block:'center'});}
+  function bookEdit(b){if(busy||!active())return;bookReset();editingBook=b;el('libraryBookCategory').value=b.category_id;el('libraryBookTitle').value=b.title;el('libraryBookAuthor').value=b.author||'';el('libraryBookDescription').value=b.description||'';el('libraryBookOrder').value=b.sort_order;el('libraryBookPublished').checked=b.is_published;el('libraryBookFile').required=false;el('libraryExistingFile').hidden=false;el('libraryRemoveCoverLabel').hidden=!b.cover_path;el('libraryBookHeading').textContent='تعديل الكتاب';el('libraryBookCancel').hidden=false;el('libraryBookHeading').scrollIntoView({block:'center'});}
+  function row(title,detail){const box=make('div');box.className='libRow';box.append(make('strong',title),make('p',detail));const actions=make('div');actions.className='libActions';box.append(actions);return {box,actions};}
+  function renderCategories(){const list=el('libraryCategoryList');list.replaceChildren();for(const c of categories){const {box,actions}=row(c.name,(c.is_published?'منشور':'مخفي')+' • ترتيب '+c.sort_order);if(c.description)box.append(make('p',c.description));actions.append(button('تعديل',()=>categoryEdit(c)),button('حذف',()=>{if(confirm('حذف القسم «'+c.name+'»؟ يجب ألا يحتوي على كتب.'))run(async()=>{await result(db.from('library_categories').delete().eq('id',c.id).select('id').single());if(editingCategory?.id===c.id)categoryReset();await refresh();return 'تم حذف القسم.';});},'libDanger'));list.append(box);}if(!categories.length)list.append(make('p','لا توجد أقسام بعد. أضيفي القسم الأول.'));}
+  async function loadBooks(){const filter=el('libraryFilter').value;books=await all('library_books',filter?q=>q.eq('category_id',filter):null);if(active())renderBooks();}
+  function renderBooks(){const list=el('libraryBookList');list.replaceChildren();for(const b of books){const cat=categories.find(c=>c.id===b.category_id);const {box,actions}=row(b.title,[b.author,cat?.name,b.is_published?(cat?.is_published?'منشور':'منشور داخل قسم مخفي'):'غير منشور',b.file_size?((b.file_size/1048576).toFixed(2)+' MB'):null].filter(Boolean).join(' • '));if(b.description)box.append(make('p',b.description));actions.append(button('معاينة PDF',()=>run(async()=>{const d=await result(store.createSignedUrl(b.file_path,120));const a=make('a','اضغطي هنا لفتح ملف PDF');a.href=d.signedUrl;a.target='_blank';a.rel='noopener noreferrer';box.querySelector('.libPreview')?.remove();a.className='libPreview';box.append(a);return 'رابط المعاينة صالح لدقيقتين.';}),'libSecondary'),button('تعديل',()=>bookEdit(b)),button('حذف',()=>{if(confirm('حذف الكتاب «'+b.title+'» وملفاته نهائيًا؟'))run(async()=>{const deleted=await result(db.from('library_books').delete().eq('id',b.id).select('file_path,cover_path').single());const warning=await cleanup([deleted.file_path,deleted.cover_path]);if(editingBook?.id===b.id)bookReset();await refresh();return 'تم حذف الكتاب.'+warning;});},'libDanger'));list.append(box);}if(!books.length)list.append(make('p','لا توجد كتب في هذا القسم بعد.'));}
+  async function refresh(){const filter=el('libraryFilter').value,selected=el('libraryBookCategory').value;categories=await all('library_categories');if(!active())return;options('libraryFilter','جميع الأقسام',filter);options('libraryBookCategory','اختاري القسم',selected);renderCategories();await loadBooks();}
+  async function cleanup(paths){let failed=[];for(const path of new Set(paths.filter(Boolean))){try{const pdf=await result(db.from('library_books').select('id').eq('file_path',path).limit(1));const cover=await result(db.from('library_books').select('id').eq('cover_path',path).limit(1));if(!pdf.length&&!cover.length)await result(store.remove([path]));}catch(e){failed.push(path);}}return failed.length?' تنبيه: تعذر تنظيف بعض الملفات غير المرتبطة؛ راجعي Storage لاحقًا.':'';}
+  async function fileInfo(file,type){if(!file)return null;const max=type==='pdf'?50*1048576:5*1048576;if(!file.size||file.size>max)throw new Error(type==='pdf'?'ملف PDF يجب ألا يتجاوز 50 MB.':'الغلاف يجب ألا يتجاوز 5 MB.');const h=new Uint8Array(await file.slice(0,1024).arrayBuffer());if(type==='pdf'){if(!new TextDecoder().decode(h).includes('%PDF-'))throw new Error('اختاري ملف PDF صحيحًا.');return {file,ext:'pdf',mime:'application/pdf'};}if(h[0]===255&&h[1]===216&&h[2]===255)return {file,ext:'jpg',mime:'image/jpeg'};if(h[0]===137&&h[1]===80&&h[2]===78&&h[3]===71)return {file,ext:'png',mime:'image/png'};if(String.fromCharCode(...h.slice(0,4))==='RIFF'&&String.fromCharCode(...h.slice(8,12))==='WEBP')return {file,ext:'webp',mime:'image/webp'};throw new Error('اختاري صورة JPG أو PNG أو WEBP.');}
+  async function upload(info,folder,paths){const path=folder+'/'+crypto.randomUUID()+'.'+info.ext;paths.push(path);await result(store.upload(path,info.file,{contentType:info.mime,upsert:false}));return path;}
+  el('libraryAdminButton').onclick=()=>{if(currentAdminRole!=='owner'||!currentAdminUserId||!el('login').hidden)return;actor=currentAdminUserId;section.hidden=false;el('centerAdmin').hidden=true;categoryReset();bookReset();run(async()=>{await refresh();return '';});window.scrollTo(0,0);};
+  el('libraryBack').onclick=()=>{if(busy)return;section.hidden=true;actor=null;categories=[];books=[];categoryReset();bookReset();el('libraryCategoryList').replaceChildren();el('libraryBookList').replaceChildren();msg('');showCenter();};
+  el('libraryReload').onclick=()=>run(async()=>{await refresh();return 'تم تحديث القائمة.';});
+  el('libraryFilter').onchange=()=>run(async()=>{await loadBooks();return '';});
+  el('libraryCategoryCancel').onclick=categoryReset;el('libraryBookCancel').onclick=bookReset;
+  el('libraryCategoryForm').onsubmit=e=>{e.preventDefault();run(async()=>{const name=val('libraryCategoryName');if(!name)throw new Error('أدخلي اسم القسم.');const payload={name,description:val('libraryCategoryDescription')||null,sort_order:Number(val('libraryCategoryOrder')),is_published:checked('libraryCategoryPublished')};const q=db.from('library_categories');const saved=await result((editingCategory?q.update(payload).eq('id',editingCategory.id):q.insert(payload)).select('id').single());categoryReset();await refresh();if(!editingBook)el('libraryBookCategory').value=saved.id;return 'تم حفظ القسم.';});};
+  el('libraryBookForm').onsubmit=e=>{e.preventDefault();run(async()=>{const old=editingBook,category=val('libraryBookCategory'),title=val('libraryBookTitle');if(!title||!categories.some(c=>c.id===category))throw new Error('أدخلي اسم الكتاب واختاري القسم.');const pdf=await fileInfo(el('libraryBookFile').files[0],'pdf'),cover=await fileInfo(el('libraryBookCover').files[0],'cover');if(!pdf&&!old)throw new Error('اختاري ملف الكتاب.');if(cover&&checked('libraryRemoveCover'))throw new Error('اختاري استبدال الغلاف أو حذفه، وليس كليهما.');const payload={category_id:category,title,author:val('libraryBookAuthor')||null,description:val('libraryBookDescription')||null,sort_order:Number(val('libraryBookOrder')),is_published:checked('libraryBookPublished'),file_path:old?.file_path,file_size:old?.file_size??null,cover_path:old?.cover_path??null};const created=[];try{if(pdf){msg('جارٍ رفع ملف PDF، لا تغلقي الصفحة...');payload.file_path=await upload(pdf,'books',created);payload.file_size=pdf.file.size;}if(cover){msg('جارٍ رفع الغلاف...');payload.cover_path=await upload(cover,'covers',created);}else if(checked('libraryRemoveCover'))payload.cover_path=null;const q=db.from('library_books');await result((old?q.update(payload).eq('id',old.id):q.insert(payload)).select('id').single());}catch(e){const warning=await cleanup(created);throw new Error((e?.message||'تعذر الحفظ')+warning);}const warning=await cleanup([old?.file_path!==payload.file_path?old?.file_path:null,old?.cover_path!==payload.cover_path?old?.cover_path:null]);bookReset();el('libraryBookCategory').value=category;el('libraryFilter').value=category;await refresh();return 'تم حفظ الكتاب.'+warning;});};
 })();
 </script>
 </body>
