@@ -167,6 +167,16 @@ input:focus, select:focus, textarea:focus {
 #changePasswordDialog label { display:block; font-weight:bold; }
 #changePasswordMessage { white-space:pre-wrap; overflow-wrap:anywhere; }
 #changePasswordClose { background:#b49a72; }
+
+/* اختيار نتائج الطالبات للحذف الجماعي */
+#bulkResultsToolbar { border:1px solid #d8c7a3; border-radius:14px; padding:14px; margin:14px 0; background:#f5eddf; }
+#bulkResultsToolbar button { min-height:44px; }
+#bulkResultsDelete { background:#a65d57; }
+#bulkResultsClear { background:#b49a72; }
+#bulkResultsMessage { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0; }
+.resultSelectLabel { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; font-weight:bold; color:#896b39; }
+.resultSelectLabel input { width:21px; height:21px; margin:0; flex:none; accent-color:#896b39; }
+.resultSelected { border:2px solid #b99a50; background:#faf5e9; }
 </style>
 </head>
 <body>
@@ -415,6 +425,8 @@ async function createGroup(){
 }
 async function openGroup(group){
   currentGroup=group;selectedExam=null;savedResults=[];
+  resetResultSelection();
+  bulkResultsMessage("");
   el("resultsExam").value="";el("resultsSearch").value="";el("resultsList").replaceChildren();
   el("questionList").replaceChildren();el("questionExamTitle").textContent="";panel.hidden=true;
   el("codeExam").replaceChildren();el("codeList").replaceChildren();el("newExamCode").value="";
@@ -792,14 +804,24 @@ font-size:16px;background:white">
 <option value="highest">أعلى درجة</option>
 <option value="lowest">أقل درجة</option>
 </select>
-<button onclick="loadResults()">
+<button id="refreshResults" onclick="loadResults()">
 عرض وتحديث النتائج
 </button>
 
-<button onclick="downloadResults()">
+<button id="exportResults" onclick="downloadResults()">
 تنزيل النتائج Excel (CSV)
 </button>
 
+<div id="bulkResultsToolbar" hidden>
+  <label class="resultSelectLabel" for="bulkResultsAll">
+    <input type="checkbox" id="bulkResultsAll"> تحديد جميع النتائج المعروضة فقط
+  </label>
+  <p id="bulkResultsCount" role="status" aria-live="polite">المحدد: 0</p>
+  <button id="bulkResultsClear" type="button" disabled>إلغاء التحديد</button>
+  <button id="bulkResultsDelete" type="button" disabled>🗑️ حذف النتائج المحددة</button>
+  <small>الحذف نهائي. يمكنك تنزيل نسخة CSV قبل الحذف.</small>
+</div>
+<p id="bulkResultsMessage" role="status" aria-live="polite"></p>
 <p id="resultsCount"></p>
 <div id="resultsList"></div>
 `;
@@ -807,20 +829,143 @@ font-size:16px;background:white">
 el("dashboard").appendChild(resultsPanel);
 
 let savedResults = [];
+const selectedResultIds = new Set();
+const resultSelectionControls = new Map();
+let resultsLoading = false;
+let resultsDeleting = false;
+let loadedResultsGroupId = null;
+
+function bulkResultsMessage(message, success=false){
+  const target=el("bulkResultsMessage");
+  target.textContent=message;
+  target.style.color=success?"#27833e":"#a34d40";
+}
+
+function syncResultSelection(){
+  const busy=resultsLoading||resultsDeleting;
+  const visible=savedResults.length;
+  const count=selectedResultIds.size;
+  const all=el("bulkResultsAll");
+  el("bulkResultsToolbar").hidden=!visible;
+  all.checked=visible>0&&count===visible;
+  all.indeterminate=count>0&&count<visible;
+  all.disabled=busy||!visible;
+  el("bulkResultsCount").textContent="المحدد: "+count+" من "+visible;
+  el("bulkResultsClear").disabled=busy||!count;
+  el("bulkResultsDelete").disabled=busy||!count;
+  el("bulkResultsDelete").textContent="🗑️ حذف النتائج المحددة ("+count+")";
+  for(const [id,control] of resultSelectionControls){
+    control.checkbox.checked=selectedResultIds.has(id);
+    control.checkbox.disabled=busy;
+    control.box.classList.toggle("resultSelected",control.checkbox.checked);
+    if(control.deleteButton)control.deleteButton.disabled=busy;
+  }
+  for(const id of ["resultsExam","resultsSearch","resultsSort","refreshResults"]) el(id).disabled=busy;
+  el("exportResults").disabled=busy||!visible;
+}
+
+function resetResultSelection(){
+  selectedResultIds.clear();
+  resultSelectionControls.clear();
+  loadedResultsGroupId=null;
+  syncResultSelection();
+}
+
+el("bulkResultsAll").addEventListener("change",()=>{
+  if(resultsLoading||resultsDeleting)return;
+  selectedResultIds.clear();
+  if(el("bulkResultsAll").checked)for(const row of savedResults)selectedResultIds.add(row.id);
+  syncResultSelection();
+});
+el("bulkResultsClear").addEventListener("click",()=>{
+  if(resultsLoading||resultsDeleting)return;
+  selectedResultIds.clear();
+  syncResultSelection();
+});
+el("bulkResultsDelete").addEventListener("click",()=>{
+  deleteSelectedResults(savedResults.filter(row=>selectedResultIds.has(row.id)));
+});
+
+// استخدام نفس جدول النتائج وسياسات RLS الحالية؛ الحذف بمعرّفات صريحة فقط.
+async function deleteSelectedResults(rows){
+  if(resultsLoading||resultsDeleting||!currentGroup||!rows.length||loadedResultsGroupId!==currentGroup.id)return;
+  const groupId=currentGroup.id;
+  const actorId=currentAdminUserId;
+  if(!actorId)return;
+  const visibleById=new Map(savedResults.map(row=>[row.id,row]));
+  const uniqueIds=[...new Set(rows.map(row=>row.id))];
+  if(uniqueIds.some(id=>!visibleById.has(id)))return;
+  const targets=uniqueIds.map(id=>visibleById.get(id));
+  const examCount=new Set(targets.map(row=>row.exam_id)).size;
+  const description=targets.length===1?"نتيجة الطالبة: "+(targets[0].student_name||"—"):
+    targets.length+" نتيجة من "+examCount+" اختبار";
+  if(!confirm("هل أنتِ متأكدة من حذف "+description+" من مجموعة «"+currentGroup.name+"»؟\nهذا الحذف نهائي ولا يمكن التراجع عنه."))return;
+  resultsDeleting=true;
+  syncResultSelection();
+  bulkResultsMessage("جارٍ حذف النتائج المحددة...");
+  let deleted=0;
+  let failure=false;
+  let uncertain=false;
+  try{
+    const {data:authData,error:authError}=await db.auth.getUser();
+    if(authError||authData?.user?.id!==actorId)throw new Error("تعذر التحقق من الحساب");
+    const byExam=new Map();
+    for(const row of targets){
+      if(!row.id||!row.exam_id)throw new Error("معرّف النتيجة غير صالح");
+      if(!byExam.has(row.exam_id))byExam.set(row.exam_id,[]);
+      byExam.get(row.exam_id).push(row.id);
+    }
+    outer: for(const [examId,ids] of byExam){
+      for(let start=0;start<ids.length;start+=40){
+        if(currentGroup?.id!==groupId||currentAdminUserId!==actorId){failure=true;break outer;}
+        const batch=ids.slice(start,start+40);
+        uncertain=true;
+        const {data,error}=await db.from("results").delete()
+          .eq("exam_id",examId).in("id",batch).select("id");
+        if(error){failure=true;uncertain=!error.code||error.code==="PGRST000"||error.code==="PGRST001"||error.code==="PGRST002"||error.code==="PGRST003";break outer;}
+        const returned=new Set((data||[]).map(row=>row.id));
+        const confirmed=batch.filter(id=>returned.has(id)).length;
+        deleted+=confirmed;
+        uncertain=false;
+        bulkResultsMessage("تم تأكيد حذف "+deleted+" من "+targets.length+" نتيجة...");
+        if(confirmed!==batch.length){failure=true;break outer;}
+      }
+    }
+  }catch(error){failure=true;}
+  finally{
+    resultsDeleting=false;
+    selectedResultIds.clear();
+    if(currentGroup?.id===groupId){
+      try{await loadResults();}catch{}
+      const complete=!failure&&deleted===targets.length;
+      let message=complete?"تم حذف "+deleted+" نتيجة بنجاح ✓":
+        "توقفت عملية الحذف. تم تأكيد حذف "+deleted+" من "+targets.length+" نتيجة. راجعي القائمة المحدثة والصلاحيات قبل إعادة المحاولة.";
+      if(uncertain)message+=" تعذر تأكيد نتيجة آخر طلب؛ قد يكون نُفّذ. لا تعيدي الحذف قبل التحقق.";
+      bulkResultsMessage(message,complete);
+    }else syncResultSelection();
+  }
+}
 
 async function loadResults(){
+  if(!currentGroup||resultsLoading||resultsDeleting)return;
+  resultsLoading=true;
+  const groupId=currentGroup.id;
+  try{
   const list = el("resultsList");
   const select = el("resultsExam");
   const selected = select.value;
 
   savedResults = [];
+  resetResultSelection();
+  bulkResultsMessage("");
+  el("resultsSummary").replaceChildren();
   el("resultsCount").textContent = "";
   list.textContent = "جارٍ تحميل النتائج...";
 
   const {data:exams,error:examError} =
     await db.from("exams")
     .select("id,title")
-    .eq("group_id",currentGroup.id)
+    .eq("group_id",groupId)
     .order("created_at",{ascending:false});
 
   if(examError){
@@ -848,7 +993,7 @@ async function loadResults(){
   while(true){
     let query = db.from("results")
       .select("id,exam_id,student_name,score,total_questions,submitted_at,exams!inner(group_id)")
-      .eq("exams.group_id",currentGroup.id)
+      .eq("exams.group_id",groupId)
       .order("submitted_at",{ascending:false})
       .order("id")
       .range(offset,offset+499);
@@ -874,6 +1019,8 @@ async function loadResults(){
     exams.map(e=>[e.id,e.title])
   );
 
+  if(currentGroup?.id!==groupId)return;
+  loadedResultsGroupId=groupId;
   savedResults = rows.map(r=>({
     ...r,
     examTitle:names.get(r.exam_id)
@@ -953,6 +1100,22 @@ if (!select.value) {
     h.textContent = (i+1)+". "+r.student_name;
     box.appendChild(h);
 
+    const label=document.createElement("label");
+    label.className="resultSelectLabel";
+    const checkbox=document.createElement("input");
+    checkbox.type="checkbox";
+    checkbox.setAttribute("aria-label","تحديد نتيجة "+(r.student_name||"")+" — "+r.examTitle);
+    label.append(checkbox,document.createTextNode("تحديد هذه النتيجة"));
+    box.appendChild(label);
+    const control={checkbox,box,deleteButton:null};
+    resultSelectionControls.set(r.id,control);
+    checkbox.addEventListener("change",()=>{
+      if(resultsLoading||resultsDeleting)return;
+      if(checkbox.checked)selectedResultIds.add(r.id);
+      else selectedResultIds.delete(r.id);
+      syncResultSelection();
+    });
+
     const details = [
       "الاختبار: "+r.examTitle,
       "الدرجة: "+r.score+" / "+r.total_questions,
@@ -985,30 +1148,20 @@ deleteButton.textContent = "🗑️ حذف النتيجة";
 deleteButton.style.background = "#a65d57";
 deleteButton.style.marginTop = "10px";
 
-deleteButton.onclick = async () => {
-  if (!confirm("هل أنت متأكدة من حذف نتيجة " + r.student_name + " نهائياً؟")) return;
-
-  deleteButton.disabled = true;
-
-  const {data, error} = await db
-    .from("results")
-    .delete()
-    .eq("id", r.id)
-    .select("id");
-
-  if (error || !data || data.length !== 1) {
-    alert("تعذر حذف النتيجة");
-    deleteButton.disabled = false;
-    return;
-  }
-
-  alert("تم حذف النتيجة بنجاح");
-  await loadResults();
-};
+deleteButton.onclick = () => deleteSelectedResults([r]);
+control.deleteButton=deleteButton;
 
 box.appendChild(deleteButton);
     list.appendChild(box);
   });
+  }catch(error){
+    savedResults=[];
+    resetResultSelection();
+    el("resultsList").textContent="تعذر تحميل النتائج. حاولي تحديث القائمة.";
+  }finally{
+    resultsLoading=false;
+    syncResultSelection();
+  }
 }
 
 function downloadResults(){
@@ -1059,12 +1212,19 @@ function downloadResults(){
   setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 
-el("resultsExam").addEventListener("change",()=>{
-  savedResults = [];
-  el("resultsCount").textContent = "";
-  el("resultsList").textContent =
-    "اضغطي على عرض وتحديث النتائج";
-});
+function invalidateResultsFilter(){
+  if(resultsLoading||resultsDeleting)return;
+  savedResults=[];
+  resetResultSelection();
+  bulkResultsMessage("");
+  el("resultsSummary").replaceChildren();
+  el("resultsCount").textContent="";
+  el("resultsList").textContent="اضغطي على عرض وتحديث النتائج";
+}
+el("resultsExam").addEventListener("change",invalidateResultsFilter);
+el("resultsSearch").addEventListener("input",invalidateResultsFilter);
+el("resultsSort").addEventListener("change",invalidateResultsFilter);
+syncResultSelection();
 </script>
 
 <script>
