@@ -212,6 +212,32 @@ header h1::after {
   box-shadow: 0 4px 10px #896b3925;
 }
 
+/* قسم المسابقات المشتركة */
+#competitionsEntry {
+  margin-top: 20px;
+  padding: 20px 16px;
+  text-align: center;
+  background: linear-gradient(145deg, #ffffff, #faf5e9);
+  border: 1px solid #d8c7a3;
+  border-radius: 20px;
+  box-shadow: 0 5px 15px #896b3915;
+}
+#competitionsEntry h3 { color: #896b39; margin: 8px 0; }
+#competitionsEntry p { margin: 8px 0; }
+#competitionsEntry a {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #b49a65, #896b39);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 4px 10px #896b3925;
+}
+#competitionsEntry a:focus-visible { outline: 3px solid #665139; outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -244,6 +270,12 @@ header h1::after {
 <p style="text-align:center">اختاري مجموعتكِ للانتقال إلى الاختبارات</p>
 <div id="groupList" aria-live="polite">جارٍ تحميل المجموعات...</div>
 <button onclick="loadGroups()">تحديث المجموعات</button>
+<div id="competitionsEntry">
+  <div aria-hidden="true" style="font-size:32px">🏆</div>
+  <h3>المسابقات التفاعلية</h3>
+  <p>مسابقات مشتركة لجميع مجموعات المركز</p>
+  <a href="competitions.html">الدخول إلى المسابقات</a>
+</div>
 </section>
 <section id="home" class="card" hidden>
 <button onclick="openGroups()" style="background:#e6d7bd;color:#665139">العودة إلى المجموعات</button>
