@@ -307,6 +307,7 @@ style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px so
     <button onclick="goToAdmin('adminQuestions')">📝 إدارة الأسئلة</button>
 
     <button onclick="goToAdmin('resultsList')">🏆 نتائج الطالبات</button>
+    <button onclick="openCertificatesRegister()">📜 سجل الشهادات</button>
   </div>
   <button type="button" onclick="openChangePassword()">🔐 تغيير كلمة المرور</button>
   <button id="returnCenter" onclick="location.reload()">↩️ العودة إلى إدارة المركز</button>
@@ -427,6 +428,7 @@ async function openGroup(group){
   currentGroup=group;selectedExam=null;savedResults=[];
   resetResultSelection();
   bulkResultsMessage("");
+  resetCertificatesRegister();
   el("resultsExam").value="";el("resultsSearch").value="";el("resultsList").replaceChildren();
   el("questionList").replaceChildren();el("questionExamTitle").textContent="";panel.hidden=true;
   el("codeExam").replaceChildren();el("codeList").replaceChildren();el("newExamCode").value="";
@@ -1142,6 +1144,11 @@ detailsButton.onclick = () => {
 };
 
 box.appendChild(detailsButton);
+    const certButton = document.createElement("button");
+    certButton.type = "button";
+    certButton.textContent = "📜 إصدار / عرض الشهادة";
+    certButton.onclick = () => certificateForResult(r, certButton);
+    box.appendChild(certButton);
    const deleteButton = document.createElement("button");
 deleteButton.type = "button";
 deleteButton.textContent = "🗑️ حذف النتيجة";
@@ -3239,6 +3246,190 @@ async function forgotPassword(){
       setBusy(false);
     }
   });
+})();
+</script>
+
+<script>
+// سجل الشهادات: الاعتماد من المشرفة فقط، والصلاحيات والتحقق في Supabase.
+(() => {
+  const register = document.createElement("div");
+  register.className = "card";
+  register.id = "certificatesRegister";
+  register.innerHTML = `
+    <h2>📜 سجل الشهادات الصادرة</h2>
+    <p>الشهادات المعتمدة لهذه المجموعة، بما فيها الشهادات التي حُذفت نتائجها لاحقًا.</p>
+    <button type="button" id="certificatesRefresh">تحديث سجل الشهادات</button>
+    <p id="certificatesStatus" role="status" aria-live="polite"></p>
+    <div id="certificatesList"></div>
+    <button type="button" id="certificatesPrevious" disabled>الصفحة السابقة</button>
+    <button type="button" id="certificatesNext" disabled>الصفحة التالية</button>`;
+  el("dashboard").appendChild(register);
+  const dialog = document.createElement("dialog");
+  dialog.id = "certificateDialog";
+  dialog.setAttribute("aria-labelledby", "certificateDialogTitle");
+  dialog.style.cssText = "width:min(92vw,520px);max-height:85vh;overflow:auto;border:1px solid #d8c7a3;border-radius:20px;background:#fffdf8;color:#665139;padding:22px;";
+  dialog.innerHTML = `
+    <h2 id="certificateDialogTitle">📜 الشهادة الإلكترونية</h2>
+    <div id="certificateDialogDetails"></div>
+    <button type="button" id="certificatePrint">عرض الشهادة للطباعة / حفظ PDF</button>
+    <button type="button" id="certificateClose" style="background:#b49a72">إغلاق</button>`;
+  document.body.appendChild(dialog);
+  let certificate = null;
+  let busy = false;
+  let request = 0;
+  let page = 0;
+  const pageSize = 50;
+  const formatDate = value => new Date(value).toLocaleDateString("ar", {year:"numeric",month:"long",day:"numeric",timeZone:"Europe/Istanbul"});
+  const certificateLogoUrl = new URL("5bd0d512-2e49-429d-b8aa-c482f13c0da9.jpeg", location.href).href;
+  function makeText(parent, tag, value, cls) {
+    const node = parent.ownerDocument.createElement(tag);
+    if (cls) node.className = cls;
+    node.textContent = String(value ?? "");
+    parent.appendChild(node);
+    return node;
+  }
+  function validScope(groupId, accountId) {
+    return !!currentGroup && currentGroup.id === groupId && !!accountId && currentAdminUserId === accountId && el("login").hidden;
+  }
+  function showCertificate(row) {
+    if (!row || !row.id || !row.certificate_number || !validScope(row.group_id,currentAdminUserId)) {
+      alert("تعذر عرض الشهادة لهذه المجموعة."); return;
+    }
+    certificate = row;
+    const target = el("certificateDialogDetails");
+    target.replaceChildren();
+    target.style.textAlign = "center";
+
+    const logo = document.createElement("img");
+    logo.src = certificateLogoUrl;
+    logo.alt = "شعار المركز";
+    logo.style.cssText = "display:block;margin:0 auto 12px;width:92px;height:92px;object-fit:cover;border-radius:50%;border:2px solid #b99a50;box-shadow:0 4px 15px rgba(137,107,57,0.18);";
+    target.appendChild(logo);
+
+    makeText(target,"div","﷽").style.cssText = "font-size:25px;margin:0 0 6px;";
+    makeText(target,"h3","مركز عباد الرحمن لإقراء وتحفيظ القرآن الكريم").style.cssText = "color:#896b39;margin:0 0 6px;font-size:22px;";
+    makeText(target,"div","❧ ✦ ❧").style.cssText = "color:#b99a50;letter-spacing:6px;margin:0 0 10px;";
+    makeText(target,"h3","شهادة إتمام اختبار").style.cssText = "color:#896b39;margin:0 0 10px;font-size:26px;";
+    makeText(target,"p","يشهد المركز بأن الطالبة").style.cssText = "margin:5px 0;";
+    makeText(target,"h3",row.student_name).style.cssText = "color:#896b39;margin:6px 0 8px;font-size:28px;overflow-wrap:anywhere;";
+    makeText(target,"p","قد أتمت اختبار: "+row.exam_title).style.cssText = "margin:5px 0;overflow-wrap:anywhere;";
+    makeText(target,"p","المجموعة: "+row.group_name).style.cssText = "margin:5px 0;overflow-wrap:anywhere;";
+    makeText(target,"p","الدرجة: "+row.score+" / "+row.total_questions+" — النسبة: "+row.percentage+"%").style.cssText = "margin:10px 0;font-weight:bold;color:#896b39;";
+    makeText(target,"p","تاريخ الإصدار: "+formatDate(row.issued_at)).style.cssText = "margin:5px 0;";
+    makeText(target,"p","شهادة معتمدة إلكترونيًا من إدارة المركز").style.cssText = "margin:16px 0 6px;font-size:13px;";
+    const number = makeText(target,"p",row.certificate_number);
+    number.dir="ltr";
+    number.style.cssText = "overflow-wrap:anywhere;font-size:12px;margin:0;";
+    if (!dialog.open) dialog.showModal();
+  }
+  el("certificateClose").onclick = () => dialog.close();
+  dialog.addEventListener("close", () => { certificate = null; el("certificateDialogDetails").replaceChildren(); });
+  window.certificateForResult = async function(row, button) {
+    if (busy || resultsLoading || resultsDeleting || !currentGroup || !currentAdminUserId) return;
+    const groupId=currentGroup.id, accountId=currentAdminUserId;
+    busy=true; button.disabled=true;
+    const original=button.textContent;
+    button.textContent="جارٍ التحقق من الشهادة...";
+    let issuing=false;
+    try {
+      const {data:existing,error:lookupError}=await db.from("certificates").select("*").eq("group_id",groupId).eq("result_id",row.id).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!validScope(groupId,accountId) || !button.isConnected || resultsDeleting || resultsLoading) return;
+      if (existing) { showCertificate(existing); return; }
+      if (!confirm("هل تعتمدين إصدار شهادة إتمام الاختبار للطالبة "+row.student_name+"؟\nالاختبار: "+row.examTitle+"\nالدرجة: "+row.score+" / "+row.total_questions+" ("+row.percentage+"%)\nسيُحفظ الإصدار بصورة دائمة.")) return;
+      issuing=true;
+      button.textContent="جارٍ اعتماد الشهادة...";
+      const {data,error}=await db.rpc("issue_certificate",{p_result_id:row.id});
+      if(error) throw error;
+      const issued=Array.isArray(data)?data[0]:data;
+      if (!issued || issued.result_id!==row.id || issued.group_id!==groupId || !issued.id) throw new Error("unexpected result");
+      if (!validScope(groupId,accountId)) return;
+      showCertificate(issued);
+      button.textContent="📜 عرض الشهادة";
+    } catch(error) {
+      const known = ["النتيجة غير موجودة","لا توجد صلاحية لإصدار الشهادة","بيانات النتيجة غير صالحة","لا توجد صلاحية للوصول إلى الشهادة"];
+      alert(known.includes(error?.message) ? error.message : issuing ? "تعذر تأكيد الإصدار. راجعي سجل الشهادات قبل إعادة المحاولة." : "تعذر التحقق من الشهادة. حاولي تحديث النتائج.");
+    } finally {
+      if (button.textContent!=="📜 عرض الشهادة") button.textContent=original;
+      button.disabled=false; busy=false;
+    }
+  };
+  window.resetCertificatesRegister = function() {
+    request++; page=0;
+    el("certificatesList").replaceChildren();
+    el("certificatesStatus").textContent="";
+    el("certificatesPrevious").disabled=true;
+    el("certificatesNext").disabled=true;
+    el("certificatesRefresh").disabled=false;
+    if (dialog.open) dialog.close();
+    certificate=null;
+  };
+  async function loadRegister(nextPage=0) {
+    if (!currentGroup || !currentAdminUserId) return;
+    const groupId=currentGroup.id, accountId=currentAdminUserId, token=++request;
+    const list=el("certificatesList"), msg=el("certificatesStatus");
+    list.replaceChildren(); msg.textContent="جارٍ تحميل الشهادات...";
+    el("certificatesPrevious").disabled=true; el("certificatesNext").disabled=true; el("certificatesRefresh").disabled=true;
+    try {
+      const {data,error,count}=await db.from("certificates").select("*",{count:"exact"}).eq("group_id",groupId).order("issued_at",{ascending:false}).order("id",{ascending:false}).range(nextPage*pageSize,nextPage*pageSize+pageSize-1);
+      if(token!==request || !validScope(groupId,accountId)) return;
+      if(error)throw error;
+      page=nextPage;
+      msg.textContent="عدد الشهادات الصادرة: "+count+" — الصفحة "+(page+1);
+      if (!data.length) makeText(list,"p","لا توجد شهادات في هذه الصفحة.");
+      for (const item of data) {
+        const card=document.createElement("div"); card.className="card";
+        makeText(card,"h3",item.student_name);
+        makeText(card,"p",item.exam_title+" — "+item.percentage+"%");
+        makeText(card,"p","تاريخ الإصدار: "+formatDate(item.issued_at));
+        const number=makeText(card,"p",item.certificate_number); number.dir="ltr"; number.style.overflowWrap="anywhere";
+        const view=document.createElement("button"); view.type="button"; view.textContent="عرض الشهادة";
+        view.onclick=()=>{if(validScope(groupId,accountId))showCertificate(item);};
+        card.appendChild(view); list.appendChild(card);
+      }
+      el("certificatesPrevious").disabled=page===0;
+      el("certificatesNext").disabled=(page+1)*pageSize>=count;
+    } catch {
+      if(token===request && validScope(groupId,accountId)) msg.textContent="تعذر تحميل سجل الشهادات. حاولي التحديث.";
+    } finally {
+      if(token===request) el("certificatesRefresh").disabled=false;
+    }
+  }
+  window.openCertificatesRegister = function(){goToAdmin("certificatesRegister");loadRegister(0);};
+  el("certificatesRefresh").onclick=()=>loadRegister(0);
+  el("certificatesPrevious").onclick=()=>loadRegister(Math.max(0,page-1));
+  el("certificatesNext").onclick=()=>loadRegister(page+1);
+  el("certificatePrint").onclick=()=>{
+    const row=certificate;
+    if(!row || !validScope(row.group_id,currentAdminUserId))return;
+    const win=window.open("","_blank");
+    if(!win){alert("اسمحي بفتح النوافذ المنبثقة لطباعة الشهادة.");return;}
+    try {
+      win.opener=null;
+      const doc=win.document;
+      doc.open();
+      doc.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شهادة إتمام اختبار</title><style>
+      *{box-sizing:border-box}body{margin:0;background:#eee7db;color:#665139;font-family:Tahoma,Arial,sans-serif;text-align:center} .actions{padding:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{font:inherit;background:#896b39;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer}.sheet{width:min(1100px,96%);min-height:660px;margin:10px auto 25px;padding:18px;background:#fffdf8;border:3px solid #b99a50}.inner{border:1px solid #b99a50;min-height:620px;padding:22px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center}.logo{width:102px;height:102px;object-fit:cover;border-radius:50%;border:1px solid #b99a50}.basmala{font-size:27px;margin:5px 0}.center{font-size:23px;color:#896b39;margin:5px 0}.ornament{color:#b99a50;letter-spacing:8px;margin:8px 0}.certTitle{font-size:38px;margin:8px 0;color:#896b39}.student{font-size:34px;color:#896b39;margin:8px 0;font-weight:bold;overflow-wrap:anywhere;max-width:100%}.line{font-size:19px;margin:5px 0;overflow-wrap:anywhere;max-width:100%}.footer{font-size:13px;margin:20px 0 0;overflow-wrap:anywhere;max-width:100%}.serial{direction:ltr;font-size:12px;overflow-wrap:anywhere}.score{font-weight:bold;font-size:24px;color:#896b39;margin:12px 0}.note{font-size:14px;padding:0 12px}.date{font-size:15px;margin:8px 0}@media(max-width:600px){.inner{padding:15px 10px}.center{font-size:19px}.student{font-size:27px}.certTitle{font-size:29px}}@page{size:A4 landscape;margin:8mm}@media print{html,body{background:white;margin:0;padding:0}.actions,.note{display:none!important}.sheet{width:100%;margin:0;padding:3mm;border:2px solid #b99a50;min-height:0;break-inside:avoid}.inner{min-height:175mm;padding:5mm 8mm}.logo{width:18mm;height:18mm}.center{font-size:18px}.certTitle{font-size:30px}.student{font-size:28px}.line{font-size:17px}.score{font-size:21px}.footer{margin-top:10px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+      </style></head><body><div class="actions"><button id="printBtn">طباعة / حفظ PDF</button><button id="closeBtn">إغلاق</button></div><p class="note">اختاري حفظ بصيغة PDF من نافذة الطباعة إذا أردتِ تنزيل الشهادة.</p><div class="sheet"><div class="inner" id="paper"></div></div></body></html>`);
+      doc.close();
+      const paper=doc.getElementById("paper");
+      const logo=doc.createElement("img"); logo.className="logo";logo.alt="شعار المركز";logo.src=certificateLogoUrl; paper.appendChild(logo);
+      makeText(paper,"div","﷽","basmala");
+      makeText(paper,"h2","مركز عباد الرحمن لإقراء وتحفيظ القرآن الكريم","center");
+      makeText(paper,"div","❧ ✦ ❧","ornament");
+      makeText(paper,"h1","شهادة إتمام اختبار","certTitle");
+      makeText(paper,"div","يشهد المركز بأن الطالبة","line");
+      makeText(paper,"div",row.student_name,"student");
+      makeText(paper,"div","قد أتمت اختبار: "+row.exam_title,"line");
+      makeText(paper,"div","مجموعة: "+row.group_name,"line");
+      makeText(paper,"div","الدرجة: "+row.score+" / "+row.total_questions+" — النسبة: "+row.percentage+"%","score");
+      makeText(paper,"div","تاريخ الإصدار: "+formatDate(row.issued_at),"date");
+      makeText(paper,"div","شهادة معتمدة إلكترونيًا من إدارة المركز","footer");
+      makeText(paper,"div",row.certificate_number,"serial");
+      doc.getElementById("printBtn").onclick=()=>{win.focus();win.print();};
+      doc.getElementById("closeBtn").onclick=()=>win.close();
+    } catch {win.close();alert("تعذر فتح معاينة الشهادة.");}
+  };
 })();
 </script>
 </body>
