@@ -150,6 +150,23 @@ input:focus, select:focus, textarea:focus {
 .quickGrid button:active {
   transform: scale(0.97);
 }
+#changePasswordDialog {
+  width: min(92vw, 460px);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #d8c7a3;
+  border-radius: 20px;
+  background: #fffdf8;
+  color: #665139;
+  box-shadow: 0 8px 35px rgba(80,60,30,.25);
+}
+#changePasswordDialog::backdrop { background: rgba(50,39,24,.48); }
+#changePasswordDialog:not([open]) { display:none; }
+#changePasswordDialog h2 { color:#896b39; margin-top:0; }
+#changePasswordDialog label { display:block; font-weight:bold; }
+#changePasswordMessage { white-space:pre-wrap; overflow-wrap:anywhere; }
+#changePasswordClose { background:#b49a72; }
 </style>
 </head>
 <body>
@@ -191,6 +208,7 @@ style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px so
 <textarea id="groupDescription" placeholder="وصف المجموعة (اختياري)"></textarea>
 <button id="addGroup" onclick="createGroup()">＋ إضافة مجموعة جديدة</button>
 </div>
+<button type="button" onclick="openChangePassword()">🔐 تغيير كلمة المرور</button>
 <button onclick="signOut()">تسجيل الخروج</button>
 </section>
  <section id="supervisorsAdmin" class="card" hidden>
@@ -280,6 +298,7 @@ style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px so
 
     <button onclick="goToAdmin('resultsList')">🏆 نتائج الطالبات</button>
   </div>
+  <button type="button" onclick="openChangePassword()">🔐 تغيير كلمة المرور</button>
   <button id="returnCenter" onclick="location.reload()">↩️ العودة إلى إدارة المركز</button>
 <button onclick="signOut()"
 style="margin-top:20px;width:100%;">
@@ -336,6 +355,22 @@ style="margin-top:20px;width:100%;">
 </section>
 
 <p id="status" role="status"></p>
+<dialog id="changePasswordDialog" aria-labelledby="changePasswordTitle">
+  <h2 id="changePasswordTitle">🔐 تغيير كلمة المرور</h2>
+  <p id="changePasswordAccount" dir="ltr" style="text-align:center;overflow-wrap:anywhere;"></p>
+  <form id="changePasswordForm" novalidate>
+    <label for="changePasswordCurrent">كلمة المرور الحالية</label>
+    <input id="changePasswordCurrent" type="password" autocomplete="current-password" required>
+    <label for="changePasswordNew">كلمة المرور الجديدة</label>
+    <input id="changePasswordNew" type="password" autocomplete="new-password" minlength="12" required>
+    <label for="changePasswordConfirm">تأكيد كلمة المرور الجديدة</label>
+    <input id="changePasswordConfirm" type="password" autocomplete="new-password" minlength="12" required>
+    <p style="font-size:14px;">اختاري كلمة مرور قوية لا تقل عن 12 حرفًا، وتختلف عن كلمة المرور الحالية.</p>
+    <button id="changePasswordSave" type="submit">حفظ كلمة المرور الجديدة</button>
+  </form>
+  <p id="changePasswordMessage" role="status" aria-live="polite"></p>
+  <button type="button" id="changePasswordClose">إلغاء</button>
+</dialog>
 </main>
 
 <script>
@@ -347,6 +382,7 @@ const db = window.supabase.createClient(
 const el = id => document.getElementById(id);
 let currentGroup = null;
  let currentAdminRole = null;
+ let currentAdminUserId = null;
 async function showCenter(){
   currentGroup=null;
   el("dashboard").hidden=true;
@@ -421,6 +457,7 @@ status("تعذر التحقق من صلاحية المشرفة.");
 return;
 }
  currentAdminRole = data.role;
+ currentAdminUserId = user.id;
  el("ownerCreateGroup").hidden = currentAdminRole !== "owner";
 el("login").hidden=true;
 status("");
@@ -2923,6 +2960,126 @@ async function forgotPassword(){
     passwordResetPending = false;
   }
 } 
+</script>
+<script>
+// تغيير كلمة مرور الحساب الحالي فقط، دون تعديل بيانات المجموعات أو الصلاحيات.
+(() => {
+  const dialog = el("changePasswordDialog");
+  const form = el("changePasswordForm");
+  const save = el("changePasswordSave");
+  const close = el("changePasswordClose");
+  const message = el("changePasswordMessage");
+  let busy = false;
+  let account = null;
+  function say(text, color = "#a34d40") {
+    message.textContent = text;
+    message.style.color = color;
+  }
+  function setBusy(value) {
+    busy = value;
+    save.disabled = value;
+    close.disabled = value;
+    for (const field of form.querySelectorAll("input")) field.disabled = value;
+  }
+  window.openChangePassword = async function() {
+    if (busy || dialog.open || !currentAdminUserId || el("login").hidden === false) return;
+    account = null;
+    form.reset();
+    form.hidden = false;
+    close.textContent = "إلغاء";
+    el("changePasswordAccount").textContent = "";
+    say("جارٍ التحقق من الحساب...", "#896b39");
+    setBusy(true);
+    dialog.showModal();
+    try {
+      const {data, error} = await db.auth.getUser();
+      if (error || !data?.user?.email || data.user.id !== currentAdminUserId) {
+        form.hidden = true;
+        say("تعذر التحقق من الحساب. سجّلي الخروج ثم ادخلي مجددًا.");
+        return;
+      }
+      account = {id: data.user.id, email: data.user.email};
+      el("changePasswordAccount").textContent = account.email;
+      say("");
+    } catch {
+      form.hidden = true;
+      say("تعذر الاتصال بالخادم. حاولي لاحقًا.");
+    } finally {
+      setBusy(false);
+      if (account) el("changePasswordCurrent").focus();
+    }
+  };
+  close.addEventListener("click", () => { if (!busy) dialog.close(); });
+  dialog.addEventListener("cancel", event => { if (busy) event.preventDefault(); });
+  dialog.addEventListener("close", () => {
+    form.reset();
+    account = null;
+    say("");
+    el("changePasswordAccount").textContent = "";
+  });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (busy || !account || form.hidden) return;
+    const current = el("changePasswordCurrent").value;
+    const next = el("changePasswordNew").value;
+    const confirmPassword = el("changePasswordConfirm").value;
+    if (!current || !next || !confirmPassword) { say("يرجى تعبئة جميع الخانات."); return; }
+    if (Array.from(next).length < 12) { say("كلمة المرور الجديدة يجب ألا تقل عن 12 حرفًا."); return; }
+    if (next !== confirmPassword) { say("كلمتا المرور الجديدتان غير متطابقتين."); return; }
+    if (next === current) { say("اختاري كلمة مرور مختلفة عن كلمة المرور الحالية."); return; }
+    setBusy(true);
+    say("جارٍ التحقق من كلمة المرور الحالية...", "#896b39");
+    let updating = false;
+    try {
+      const {data: before, error: beforeError} = await db.auth.getUser();
+      if (beforeError || before?.user?.id !== account.id || account.id !== currentAdminUserId) {
+        form.hidden = true;
+        say("تغيرت جلسة الدخول. سجّلي الخروج ثم ادخلي مجددًا.");
+        return;
+      }
+      // تسجيل دخول حديث بنفس الحساب للتحقق الحقيقي من كلمة المرور الحالية.
+      const {data: verified, error: verifyError} = await db.auth.signInWithPassword({email: account.email, password: current});
+      if (verifyError) {
+        el("changePasswordCurrent").value = "";
+        if (verifyError.code === "invalid_credentials") say("كلمة المرور الحالية غير صحيحة.");
+        else if (verifyError.status === 429) say("محاولات كثيرة. يرجى الانتظار قبل المحاولة مجددًا.");
+        else say("تعذر التحقق من كلمة المرور الحالية. حاولي لاحقًا.");
+        return;
+      }
+      if (verified?.user?.id !== account.id || !verified.session) {
+        form.hidden = true;
+        say("تعذر تأكيد هوية الحساب. سجّلي الخروج ثم ادخلي مجددًا.");
+        return;
+      }
+      say("جارٍ حفظ كلمة المرور الجديدة...", "#896b39");
+      updating = true;
+      const {data, error} = await db.auth.updateUser({password: next, current_password: current});
+      if (error) {
+        if (error.code === "weak_password") say("كلمة المرور الجديدة لا تستوفي شروط الأمان. اختاري كلمة أقوى.");
+        else if (error.code === "same_password") say("اختاري كلمة مرور مختلفة عن الحالية.");
+        else if (error.code === "current_password_mismatch") say("كلمة المرور الحالية غير صحيحة.");
+        else if (error.code === "reauthentication_needed" || error.code === "current_password_required") say("يلزم تحقق إضافي من الحساب. استخدمي استعادة كلمة المرور أو تواصلي مع الإدارة.");
+        else if (error.status === 429) say("محاولات كثيرة. يرجى الانتظار قبل المحاولة مجددًا.");
+        else if (!error.status || error.status >= 500) say("تعذر تأكيد الحفظ. تحققي من كلمة المرور الجديدة عند تسجيل الدخول قبل إعادة المحاولة.");
+        else say("تعذر تغيير كلمة المرور. تحققي من شروط الأمان وحاولي لاحقًا.");
+        return;
+      }
+      if (data?.user?.id !== account.id) {
+        say("تعذر تأكيد نتيجة الحفظ. تحققي من تسجيل الدخول قبل إعادة المحاولة.");
+        return;
+      }
+      form.reset();
+      form.hidden = true;
+      close.textContent = "إغلاق";
+      say("تم تغيير كلمة المرور بنجاح ✓. يمكنك تسجيل الخروج ثم الدخول بكلمة المرور الجديدة للتأكد.", "#27833e");
+    } catch {
+      say(updating ? "تعذر تأكيد الحفظ. تحققي من كلمة المرور الجديدة عند تسجيل الدخول قبل إعادة المحاولة." : "تعذر الاتصال بالخادم. حاولي لاحقًا.");
+    } finally {
+      form.reset();
+      setBusy(false);
+    }
+  });
+})();
 </script>
 </body>
 </html>
