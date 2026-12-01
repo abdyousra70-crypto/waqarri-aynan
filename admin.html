@@ -212,6 +212,7 @@ style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px so
 <div id="ownerCreateGroup" hidden>
  <button onclick="showSupervisors()">👥 إدارة المشرفات</button>
 <button onclick="showAdminAccounts()">👤 إدارة الحسابات</button>
+<button type="button" id="competitionAdminButton">🏆 إدارة المسابقات التفاعلية</button>
 
  <h3>إضافة مجموعة جديدة</h3>
 <input id="groupName" placeholder="اسم المجموعة">
@@ -363,6 +364,58 @@ style="margin-top:20px;width:100%;">
 <div id="exams"></div>
 <button onclick="loadExams()">تحديث القائمة</button>
 </div>
+</section>
+
+<section id="competitionAdmin" class="card" hidden>
+  <button type="button" id="competitionBack">↩️ العودة إلى إدارة المركز</button>
+  <h2 style="text-align:center;color:#896b39">🏆 إدارة المسابقات التفاعلية</h2>
+  <p>مسابقات مشتركة لجميع مجموعات المركز.</p>
+  <p id="competitionMessage" role="status" aria-live="polite"></p>
+  <fieldset id="competitionControls" style="border:0;padding:0;margin:0;min-width:0">
+    <details id="competitionCreateBox" class="card">
+      <summary style="cursor:pointer;font-weight:bold;color:#896b39">＋ إنشاء مسابقة جديدة</summary>
+      <form id="competitionCreateForm">
+        <label for="competitionTitle">اسم المسابقة</label>
+        <input id="competitionTitle" required maxlength="200" placeholder="اسم المسابقة">
+        <label for="competitionDescription">وصف المسابقة (اختياري)</label>
+        <textarea id="competitionDescription" maxlength="2000"></textarea>
+        <label for="competitionDefaultSeconds">مدة السؤال الافتراضية</label>
+        <select id="competitionDefaultSeconds" style="width:100%;padding:12px"><option value="30">30 ثانية</option><option value="60">60 ثانية</option></select>
+        <button type="submit">حفظ المسابقة</button>
+      </form>
+    </details>
+    <label for="competitionPicker">اختاري المسابقة</label>
+    <select id="competitionPicker" style="width:100%;padding:12px"><option value="">اختاري المسابقة</option></select>
+    <button type="button" id="competitionReload">تحديث قائمة المسابقات</button>
+    <div id="competitionDetails" hidden>
+      <h3 id="competitionSelectedTitle"></h3>
+      <p id="competitionState"></p>
+      <div id="competitionDraft" class="card" hidden>
+        <h3>إضافة سؤال</h3>
+        <form id="competitionQuestionForm">
+          <label for="competitionQuestion">نص السؤال</label><textarea id="competitionQuestion" maxlength="2000" required></textarea>
+          <label for="competitionOption1">الاختيار الأول</label><input id="competitionOption1" maxlength="500" required>
+          <label for="competitionOption2">الاختيار الثاني</label><input id="competitionOption2" maxlength="500" required>
+          <label for="competitionOption3">الاختيار الثالث</label><input id="competitionOption3" maxlength="500" required>
+          <label for="competitionOption4">الاختيار الرابع</label><input id="competitionOption4" maxlength="500" required>
+          <label for="competitionCorrect">الإجابة الصحيحة</label><select id="competitionCorrect" required style="width:100%;padding:12px"><option value="">حددي الإجابة</option><option value="1">الأول</option><option value="2">الثاني</option><option value="3">الثالث</option><option value="4">الرابع</option></select>
+          <label for="competitionSeconds">مدة هذا السؤال</label><select id="competitionSeconds" style="width:100%;padding:12px"><option value="">المدة الافتراضية</option><option value="30">30 ثانية</option><option value="60">60 ثانية</option></select>
+          <button type="submit">حفظ السؤال</button>
+        </form>
+        <button type="button" id="competitionOpenRegistration">فتح التسجيل</button>
+      </div>
+      <details class="card" id="competitionQuestionBox"><summary>الأسئلة الموجودة <span id="competitionQuestionCount"></span></summary><div id="competitionQuestionList"></div></details>
+      <button type="button" id="competitionStart" hidden>▶ ابدئي المسابقة الآن</button>
+      <button type="button" id="competitionRefreshDashboard">تحديث المتابعة الآن</button>
+      <p id="competitionLiveStatus" role="status"></p>
+      <div id="competitionStats" class="statsGrid"></div>
+      <div id="competitionLeaders"></div>
+      <label for="competitionSort">ترتيب عرض المشاركات</label>
+      <select id="competitionSort" style="width:100%;padding:12px"><option value="result">الأكثر إجابات صحيحة (الترتيب النهائي أولاً)</option><option value="speed">الأسرع في التسليم</option></select>
+      <div id="competitionRows" style="overflow-x:auto"></div>
+      <button type="button" id="competitionExport" disabled>تنزيل النتائج Excel (CSV)</button>
+    </div>
+  </fieldset>
 </section>
 
 <p id="status" role="status"></p>
@@ -3544,6 +3597,43 @@ async function forgotPassword(){
       doc.getElementById("closeBtn").onclick=()=>win.close();
     } catch {win.close();alert("تعذر فتح معاينة الشهادة.");}
   };
+})();
+</script>
+<script>
+(()=>{
+  const section=el('competitionAdmin'), controls=el('competitionControls');
+  const labels={draft:'مسودة',registration:'التسجيل مفتوح – غرفة الانتظار',running:'المسابقة جارية',finished:'المسابقة منتهية'};
+  let entries=[], selected=null, latest=null, generation=0, refreshSerial=0, busy=false, polling=false, timer=null, actor=null;
+  const active=()=>!section.hidden && el('login').hidden && currentAdminRole==='owner' && actor && currentAdminUserId===actor;
+  const valid=(g,id)=>active() && g===generation && selected===id;
+  function msg(s){el('competitionMessage').textContent=s;}
+  function make(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);return n;}
+  function err(e){return e?.message || 'تعذر تنفيذ العملية';}
+  async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
+  function stop(){if(timer!==null){clearInterval(timer);timer=null;}}
+  function leave(){stop();generation++;section.hidden=true;selected=null;latest=null;entries=[];actor=null;el('competitionDetails').hidden=true;el('competitionRows').replaceChildren();el('competitionStats').replaceChildren();el('competitionLeaders').replaceChildren();el('competitionQuestionList').replaceChildren();el('competitionPicker').replaceChildren(new Option('اختاري المسابقة',''));el('competitionCreateForm').reset();el('competitionQuestionForm').reset();el('competitionSelectedTitle').textContent='';el('competitionLiveStatus').textContent='';el('competitionExport').disabled=true;msg('');}
+  async function run(fn){if(busy||!active())return;busy=true;controls.disabled=true;try{await fn();}catch(e){if(active())msg(err(e));}finally{busy=false;controls.disabled=false;}}
+  async function getList(table,columns,apply){let rows=[];for(let offset=0;;offset+=500){let q=db.from(table).select(columns);q=apply(q).range(offset,offset+499);const {data,error}=await q;if(error)throw error;rows.push(...data);if(data.length<500)return rows;}}
+  async function loadList(preferred=selected){const g=generation;const rows=await getList('competitions','id,title,status,default_question_seconds',q=>q.order('created_at',{ascending:false}).order('id'));if(!active()||g!==generation)return;entries=rows;const picker=el('competitionPicker');picker.replaceChildren(new Option('اختاري المسابقة',''));for(const x of entries)picker.add(new Option(x.title+' — '+(labels[x.status]||x.status),x.id));picker.value=rows.some(x=>x.id===preferred)?preferred:'';await choose(picker.value);}
+  function clearDetails(){latest=null;el('competitionStats').replaceChildren();el('competitionLeaders').replaceChildren();el('competitionRows').replaceChildren();el('competitionQuestionList').replaceChildren();el('competitionQuestionCount').textContent='';el('competitionLiveStatus').textContent='';el('competitionExport').disabled=true;el('competitionStart').hidden=true;el('competitionDraft').hidden=true;}
+  async function choose(id){generation++;selected=id||null;clearDetails();el('competitionQuestionForm').reset();el('competitionDetails').hidden=!selected;if(!selected)return;const g=generation,c=entries.find(x=>x.id===selected);el('competitionSelectedTitle').textContent=c?.title||'';el('competitionState').textContent=labels[c?.status]||'';await loadQuestions(g,id);if(valid(g,id))await refresh(g,id);}
+  async function loadQuestions(g,id){const rows=await getList('competition_questions','id,position,question,options,correct_option,duration_seconds',q=>q.eq('competition_id',id).order('position'));if(!valid(g,id))return;const list=el('competitionQuestionList');list.replaceChildren();el('competitionQuestionCount').textContent='('+rows.length+')';el('competitionOpenRegistration').disabled=!rows.length;for(const q of rows){const box=make('div');box.className='card';box.append(make('strong',q.position+'. '+q.question),make('p','المدة: '+q.duration_seconds+' ثانية'));q.options.forEach((o,i)=>{const line=make('p',(i+1)+'. '+o+(i+1===q.correct_option?' ✓':' '));if(i+1===q.correct_option)line.style.color='#347044';box.append(line);});list.append(box);}if(!rows.length)list.append(make('p','لا توجد أسئلة بعد.'));}
+  function duration(ms){if(ms===null||ms===undefined)return '—';const n=Math.max(0,Math.floor(Number(ms)));return Math.floor(n/60000)+':'+String(Math.floor(n/1000)%60).padStart(2,'0')+'.'+String(n%1000).padStart(3,'0');}
+  function renderRows(){if(!latest)return;const rows=[...latest.participants];if(el('competitionSort').value==='speed')rows.sort((a,b)=>(a.speed_rank??Infinity)-(b.speed_rank??Infinity)||a.participant_name.localeCompare(b.participant_name,'ar'));const box=el('competitionRows');box.replaceChildren();const table=make('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:13px;text-align:right;min-width:780px';const head=make('thead'),hr=make('tr');for(const h of ['ترتيب النتيجة','ترتيب السرعة','الاسم','البريد الإلكتروني','الحالة','صحيح','خطأ','دون إجابة','وقت الإنجاز']){const th=make('th',h);th.scope='col';th.style.cssText='background:#e6d7bd;padding:8px;border:1px solid #d8c7a3';hr.append(th);}head.append(hr);table.append(head);const body=make('tbody');for(const p of rows){const tr=make('tr');const state=p.finished_at?'أنهت المسابقة':latest.status==='registration'?'مسجلة – انتظار البدء':'السؤال '+Math.min(p.current_position,latest.total_questions)+' / '+latest.total_questions;[p.result_rank??'—',p.speed_rank??'—',p.participant_name,p.email,state,p.correct,p.wrong,p.unanswered,duration(p.elapsed_ms)].forEach((v,i)=>{const td=make('td',v);td.style.cssText='padding:8px;border:1px solid #d8c7a3;overflow-wrap:anywhere';if(i===5)td.style.color='#347044';if(i===6)td.style.color='#a65d57';tr.append(td);});body.append(tr);}table.append(body);box.append(table);if(!rows.length)box.append(make('p','لا توجد مشاركات مسجلات حتى الآن.'));el('competitionExport').disabled=!rows.length;}
+  function render(d){latest=d;el('competitionState').textContent=labels[d.status]||d.status;el('competitionDraft').hidden=d.status!=='draft';el('competitionStart').hidden=d.status!=='registration';el('competitionStart').disabled=d.registered===0;const stats=el('competitionStats');stats.replaceChildren();for(const [value,label] of [[d.total_questions,'الأسئلة'],[d.registered,'المسجلات'],[d.finished,'أنهين المسابقة'],[d.remaining,'لم ينهين المسابقة']]){const n=make('div');n.className='statBox';n.append(make('strong',value),make('span',label));stats.append(n);}const leaders=el('competitionLeaders');leaders.replaceChildren();const first=d.participants.filter(p=>p.result_rank===1);const fast=d.participants.filter(p=>p.speed_rank===1);const best=d.participants.reduce((m,p)=>Math.max(m,Number(p.correct)),0);if(d.participants.length && d.status!=='registration' && d.status!=='draft'){leaders.append(make('p','أعلى عدد إجابات صحيحة حتى الآن: '+best));}if(first.length)leaders.append(make('p',(d.status==='finished'?'🏆 المركز الأول: ':'🏆 المتصدرة مؤقتًا من بين من أنهين: ')+first.map(p=>p.participant_name).join('، ')));if(fast.length)leaders.append(make('p','⚡ أول من أنهت / الأسرع: '+fast.map(p=>p.participant_name).join('، ')+' — '+duration(fast[0].elapsed_ms)));renderRows();el('competitionLiveStatus').textContent='آخر تحديث: '+new Date(d.server_time).toLocaleTimeString('ar')+(d.status==='running'||d.status==='registration'?' — تحديث تلقائي كل 3 ثوانٍ':'');const entry=entries.find(x=>x.id===d.competition_id);if(entry){entry.status=d.status;const opt=Array.from(el('competitionPicker').options).find(o=>o.value===entry.id);if(opt)opt.textContent=entry.title+' — '+(labels[d.status]||d.status);}}
+  async function refresh(g=generation,id=selected){if(!id||!valid(g,id))return;const serial=++refreshSerial;try{const d=await rpc('competition_dashboard',{p_competition_id:id});if(valid(g,id)&&serial===refreshSerial)render(d);}catch(e){if(valid(g,id)&&serial===refreshSerial){latest=null;el('competitionStats').replaceChildren();el('competitionLeaders').replaceChildren();el('competitionRows').replaceChildren();el('competitionExport').disabled=true;el('competitionDraft').hidden=true;el('competitionStart').hidden=true;el('competitionLiveStatus').textContent='تعذر تحديث المتابعة: '+err(e);}}}
+  async function poll(){if(busy||polling||!active()||!selected||!['registration','running'].includes(latest?.status||entries.find(x=>x.id===selected)?.status))return;polling=true;try{await refresh();}finally{polling=false;}}
+  el('competitionAdminButton').onclick=async()=>{if(currentAdminRole!=='owner'||!currentAdminUserId||!el('login').hidden)return;actor=currentAdminUserId;section.hidden=false;el('centerAdmin').hidden=true;await run(async()=>{if(!await rpc('can_manage_competitions')){leave();el('centerAdmin').hidden=false;status('لا توجد صلاحية لإدارة المسابقات.');return;}await loadList();});if(active()){stop();timer=setInterval(poll,3000);window.scrollTo(0,0);}};
+  el('competitionBack').onclick=()=>{if(busy)return;leave();showCenter();};
+  el('competitionReload').onclick=()=>run(()=>loadList());
+  el('competitionPicker').onchange=()=>run(()=>choose(el('competitionPicker').value));
+  el('competitionCreateForm').onsubmit=e=>{e.preventDefault();run(async()=>{msg('جارٍ إنشاء المسابقة...');const title=el('competitionTitle').value.trim();if(!title)throw new Error('أدخلي اسم المسابقة');const id=await rpc('create_competition',{p_title:title,p_description:el('competitionDescription').value.trim(),p_seconds:Number(el('competitionDefaultSeconds').value)});el('competitionCreateForm').reset();el('competitionCreateBox').open=false;await loadList(id);msg('تم إنشاء المسابقة.');});};
+  el('competitionQuestionForm').onsubmit=e=>{e.preventDefault();run(async()=>{const id=selected,g=generation;if(!id||latest?.status!=='draft')return;const question=el('competitionQuestion').value.trim(),options=[1,2,3,4].map(i=>el('competitionOption'+i).value.trim());if(!question||options.some(x=>!x)||new Set(options).size!==4)throw new Error('أكملي السؤال وأربعة اختيارات مختلفة.');const seconds=el('competitionSeconds').value;await rpc('add_competition_question',{p_competition_id:id,p_question:question,p_options:options,p_correct_option:Number(el('competitionCorrect').value),p_duration_seconds:seconds?Number(seconds):null});if(!valid(g,id))return;el('competitionQuestionForm').reset();await loadQuestions(g,id);await refresh(g,id);msg('تم حفظ السؤال.');});};
+  el('competitionOpenRegistration').onclick=()=>run(async()=>{if(!selected||latest?.status!=='draft'||!confirm('فتح التسجيل يمنع إضافة أسئلة لاحقًا. هل تريدين المتابعة؟'))return;await rpc('open_competition_registration',{p_competition_id:selected});await refresh();msg('تم فتح التسجيل.');});
+  el('competitionStart').onclick=()=>run(async()=>{if(!selected||latest?.status!=='registration'||!latest.registered||!confirm('بدء المسابقة الآن لجميع المسجلات وإغلاق التسجيل؟'))return;await rpc('start_competition',{p_competition_id:selected});await refresh();msg('تم بدء المسابقة.');});
+  el('competitionRefreshDashboard').onclick=()=>run(()=>refresh());el('competitionSort').onchange=renderRows;
+  el('competitionExport').onclick=()=>{if(!active()||!latest?.participants.length)return;const escapeCSV=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};const rows=[['ترتيب النتيجة','ترتيب السرعة','الاسم','البريد الإلكتروني','صحيح','خطأ','دون إجابة','وقت الإنجاز بالمللي ثانية'],...latest.participants.map(p=>[p.result_rank,p.speed_rank,p.participant_name,p.email,p.correct,p.wrong,p.unanswered,p.elapsed_ms])];const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(escapeCSV).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=make('a');a.href=url;a.download='نتائج-المسابقة.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);};
+  window.addEventListener('pagehide',stop);window.addEventListener('pageshow',()=>{if(active()&&timer===null)timer=setInterval(poll,3000);});
 })();
 </script>
 </body>
